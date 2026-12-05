@@ -60,34 +60,34 @@ This system provides a comprehensive solution for coffee shop owners and staff. 
 
 ## 🧪 Quality Engineering & CI
 
-- **Backend unit tests:** JUnit 5 and Mockito cover inventory stock operations, order status/cancellation rules, user-details loading and role mapping, and JWT validation.
+- **Backend unit tests:** JUnit 5 and Mockito cover inventory stock operations, order status/cancellation rules, analytics calculations and aggregation, user-details loading and role mapping, and JWT validation.
 - **Security integration tests:** MockMvc exercises the configured Spring Security filter chain for unauthenticated/invalid-token requests and role-based order permissions.
 - **Frontend tests:** Node.js built-in test runner covers role-based landing-page routing.
 - **Continuous integration:** GitHub Actions runs backend Maven verification, frontend unit tests, and the production frontend build on pushes to `main` and `feature/**` branches and pull requests targeting `main`.
 - **Coverage reporting:** JaCoCo runs in the Maven `verify` lifecycle and generates HTML and XML backend coverage reports.
-- **CI artifact:** The `backend-jacoco-report` artifact is retained for 14 days. The report from CI run #16 was inspected to produce the backend figures below.
+- **CI artifact:** The `backend-jacoco-report` artifact is retained for 14 days. The report from CI run #24 was inspected to produce the latest backend figures below.
 
 ### Test Metrics (repository test inventory)
 
 | Test suite | Test files | Test cases | Framework / focus |
 | :--- | ---: | ---: | :--- |
-| Backend unit tests | 4 | 21 | JUnit 5 + Mockito — inventory, orders, user details, JWT |
+| Backend unit tests | 5 | 27 | JUnit 5 + Mockito — inventory, orders, analytics, user details, JWT |
 | Backend security integration tests | 1 | 6 | JUnit 5 + MockMvc — authentication and role authorization |
-| **Backend total** | **5** | **27** | **Maven test suite** |
+| **Backend total** | **6** | **33** | **Maven test suite** |
 | Frontend unit tests | 1 | 5 | Node.js built-in test runner — role-based routing |
-| **Overall total** | **6** | **32** | **Backend and frontend test cases** |
+| **Overall total** | **7** | **38** | **Backend and frontend test cases** |
 
 ### Measured Backend Coverage (JaCoCo)
 
 | Coverage metric | Covered | Total | Coverage |
 | :--- | ---: | ---: | ---: |
-| Instructions | 1,153 | 5,391 | **21.39%** |
-| Lines | 229 | 942 | **24.31%** |
-| Branches | 26 | 164 | **15.85%** |
-| Methods | 66 | 196 | **33.67%** |
-| Classes | 18 | 33 | **54.55%** |
+| Instructions | 1,489 | 5,391 | **27.62%** |
+| Lines | 294 | 942 | **31.21%** |
+| Branches | 40 | 164 | **24.39%** |
+| Methods | 76 | 196 | **38.78%** |
+| Classes | 19 | 33 | **57.58%** |
 
-**Measurement context:** GitHub Actions CI run [#16](https://github.com/nampallyharish4/coffee-shop-management/actions/runs/47483091693) completed successfully on the JaCoCo feature branch. These are backend production-code coverage figures from that run, not frontend coverage. They are a baseline for prioritizing additional tests; they are not a claim of comprehensive coverage.
+**Measurement context:** GitHub Actions CI run [#24](https://github.com/nampallyharish4/coffee-shop-management/actions/runs/47483751978) completed successfully after adding six AnalyticsService tests. Compared with run #16, backend line coverage increased from 24.31% to 31.21% (+6.90 percentage points), and branch coverage increased from 15.85% to 24.39% (+8.54 percentage points). These are backend production-code coverage figures from that run, not frontend coverage. They are a baseline for prioritizing additional tests; they are not a claim of comprehensive coverage.
 
 **Run backend tests and generate coverage locally:**
 
@@ -100,7 +100,7 @@ On Windows, use `mvnw.cmd clean verify` (or `mvn clean verify` if Maven is insta
 
 After a successful build, open `backend/target/site/jacoco/index.html` for the HTML report. The machine-readable report is `backend/target/site/jacoco/jacoco.xml`.
 
-Workflow: [CI](.github/workflows/ci.yml) · [Inventory tests](backend/src/test/java/com/coffeeshop/service/InventoryServiceTest.java) · [Order tests](backend/src/test/java/com/coffeeshop/service/OrderServiceTest.java) · [User details tests](backend/src/test/java/com/coffeeshop/security/UserDetailsServiceImplTest.java) · [JWT tests](backend/src/test/java/com/coffeeshop/security/JwtUtilsTest.java) · [Security authorization tests](backend/src/test/java/com/coffeeshop/security/SecurityAuthorizationIntegrationTest.java) · [Frontend routing tests](frontend/src/routeUtils.test.mjs)
+Workflow: [CI](.github/workflows/ci.yml) · [Inventory tests](backend/src/test/java/com/coffeeshop/service/InventoryServiceTest.java) · [Order tests](backend/src/test/java/com/coffeeshop/service/OrderServiceTest.java) · [Analytics tests](backend/src/test/java/com/coffeeshop/service/AnalyticsServiceTest.java) · [User details tests](backend/src/test/java/com/coffeeshop/security/UserDetailsServiceImplTest.java) · [JWT tests](backend/src/test/java/com/coffeeshop/security/JwtUtilsTest.java) · [Security authorization tests](backend/src/test/java/com/coffeeshop/security/SecurityAuthorizationIntegrationTest.java) · [Frontend routing tests](frontend/src/routeUtils.test.mjs)
 
 ## 📈 Engineering Metrics
 
@@ -117,11 +117,11 @@ Workflow: [CI](.github/workflows/ci.yml) · [Inventory tests](backend/src/test/j
 | API DTO classes | **10** |
 | React application pages | **9** |
 | RBAC roles | **4** — ADMIN, CASHIER, BARISTA, INVENTORY_MANAGER |
-| Backend automated test files | **5** |
-| Backend automated test cases | **27** |
+| Backend automated test files | **6** |
+| Backend automated test cases | **33** |
 | Frontend automated test files | **1** |
 | Frontend automated test cases | **5** |
-| Total automated test cases | **32** |
+| Total automated test cases | **38** |
 | GitHub Actions workflows | **1** |
 
 ### Delivery & Runtime KPIs (DORA-aligned)
@@ -145,8 +145,8 @@ The project does not currently expose enough deployment and incident telemetry t
 | Error rate (4xx / 5xx) | Not measured | Aggregate HTTP response metrics from application telemetry |
 | Availability / uptime | Not measured | External uptime monitoring over a stated time window |
 | Database query latency | Not measured | Database query metrics and slow-query logging |
-| Backend line coverage | **24.31%** — JaCoCo CI run #16 | Increase service/controller test coverage and track subsequent CI reports |
-| Backend branch coverage | **15.85%** — JaCoCo CI run #16 | Add tests for conditional and authorization paths |
+| Backend line coverage | **31.21%** — JaCoCo CI run #24 | Increase service/controller test coverage and track subsequent CI reports |
+| Backend branch coverage | **24.39%** — JaCoCo CI run #24 | Add tests for conditional and authorization paths |
 
 **Why no performance percentages are shown:** figures such as “50% faster” or “99.9% uptime” would be misleading without a recorded baseline, test conditions, and repeatable measurement. Coverage percentages above are measured from the generated JaCoCo report and should not be confused with performance metrics.
 
