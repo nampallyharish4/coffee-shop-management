@@ -19,6 +19,7 @@ import MenuManagement from './pages/MenuManagement';
 import InventoryManagement from './pages/InventoryManagement';
 import UserManagement from './pages/UserManagement';
 import Analytics from './pages/Analytics';
+import { getHomePath } from './routeUtils.mjs';
 
 const PrivateRoute = ({ children, roles }) => {
   const { user, loading } = useAuth();
@@ -32,10 +33,7 @@ const PrivateRoute = ({ children, roles }) => {
   }
 
   if (roles && !roles.some((role) => user.roles.includes(role))) {
-    if (user.roles.some((r) => ['ROLE_ADMIN', 'ROLE_BARISTA'].includes(r)))
-      return <Navigate to="/dashboard" />;
-    if (user.roles.includes('ROLE_CASHIER')) return <Navigate to="/pos" />;
-    return <Navigate to="/inventory" />;
+    return <Navigate to={getHomePath(user)} />;
   }
 
   return children;
@@ -44,13 +42,6 @@ const PrivateRoute = ({ children, roles }) => {
 function AppRoutes() {
   const { user } = useAuth();
 
-  const getHomePath = (user) => {
-    if (!user) return '/login';
-    if (user.roles.some((r) => ['ROLE_ADMIN', 'ROLE_BARISTA'].includes(r)))
-      return '/dashboard';
-    if (user.roles.includes('ROLE_CASHIER')) return '/pos';
-    return '/inventory';
-  };
   const homePath = getHomePath(user);
 
   return (
