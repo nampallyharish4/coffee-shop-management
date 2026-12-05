@@ -1,5 +1,6 @@
 package com.coffeeshop.security;
 
+import com.coffeeshop.config.SecurityConfig;
 import com.coffeeshop.controller.OrderController;
 import com.coffeeshop.service.OrderService;
 import org.junit.jupiter.api.Test;
@@ -114,7 +115,8 @@ class SecurityAuthorizationIntegrationTest {
     }
 
     private void authenticateAs(String email, String role) {
-        String token = "valid-" + role.substring("ROLE_".length()).toLowerCase() + "-token";
+        String tokenRole = role.substring("ROLE_".length()).toLowerCase().replace("inventory_manager", "inventory");
+        String token = "valid-" + tokenRole + "-token";
         UserDetailsImpl principal = new UserDetailsImpl(
                 7L,
                 "Test User",
