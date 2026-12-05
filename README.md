@@ -59,14 +59,28 @@ This system provides a comprehensive solution for coffee shop owners and staff. 
 
 ## 🧪 Quality Engineering & CI
 
-- **Backend unit tests:** Mockito/JUnit 5 tests cover inventory stock operations, order status/cancellation rules, user-details loading and role mapping, and JWT validation
-- **Frontend unit tests:** Node's built-in test runner covers role-based landing-page routing
-- **Continuous integration:** GitHub Actions runs backend Maven verification, frontend unit tests, and the production frontend build on pushes and pull requests targeting `main`
-- **Security integration tests:** MockMvc exercises the real Spring Security filter chain for unauthenticated/invalid-token requests and role-based order permissions
-- **Current test scope:** focused starter coverage, not comprehensive application coverage; broader business API, UI, and database integration tests remain to be added
-- **Coverage reporting:** not yet configured; no coverage percentage is claimed
+- **Backend tests:** JUnit 5 and Mockito cover inventory operations, order status/cancellation rules, user-details loading and role mapping, JWT validation, and HTTP security authorization.
+- **Security integration tests:** MockMvc exercises the configured Spring Security filter chain for unauthenticated/invalid-token requests and role-based order permissions.
+- **Frontend tests:** Node.js built-in test runner covers role-based landing-page routing.
+- **Continuous integration:** GitHub Actions runs backend Maven verification, frontend unit tests, and the production frontend build on pushes and pull requests targeting `main`.
+- **Test scope:** Focused starter coverage; broader business API, UI, and database integration scenarios remain to be added.
+- **Coverage reporting:** Not yet configured; no coverage percentage is claimed.
 
-Workflow: [CI](.github/workflows/ci.yml) · [Backend inventory tests](backend/src/test/java/com/coffeeshop/service/InventoryServiceTest.java) · [Backend order tests](backend/src/test/java/com/coffeeshop/service/OrderServiceTest.java) · [Authentication tests](backend/src/test/java/com/coffeeshop/security/UserDetailsServiceImplTest.java) · [JWT tests](backend/src/test/java/com/coffeeshop/security/JwtUtilsTest.java) · [Security authorization integration tests](backend/src/test/java/com/coffeeshop/security/SecurityAuthorizationIntegrationTest.java) · [Frontend routing tests](frontend/src/routeUtils.test.mjs)
+### Test Metrics
+
+The counts below reflect the test cases currently present in the repository, not code coverage.
+
+| Test suite | Test files | Test cases | Framework / focus |
+| :--- | ---: | ---: | :--- |
+| Backend unit tests | 4 | 21 | JUnit 5 + Mockito — inventory, orders, user details, JWT |
+| Backend security integration tests | 1 | 6 | JUnit 5 + MockMvc — authentication and role authorization |
+| **Backend total** | **5** | **27** | **Maven test suite** |
+| Frontend unit tests | 1 | 5 | Node.js built-in test runner — role-based routing |
+| **Overall total** | **6** | **32** | **Backend and frontend test cases** |
+
+**CI validation:** The latest workflow run on the merged `main` commit completed successfully for both the Java 21 backend test job and the Node.js 20 frontend test/build job. See [latest CI run](https://github.com/nampallyharish4/coffee-shop-management/actions/runs/47479947726).
+
+Workflow and test sources: [CI workflow](.github/workflows/ci.yml) · [Inventory tests](backend/src/test/java/com/coffeeshop/service/InventoryServiceTest.java) · [Order tests](backend/src/test/java/com/coffeeshop/service/OrderServiceTest.java) · [User details tests](backend/src/test/java/com/coffeeshop/security/UserDetailsServiceImplTest.java) · [JWT tests](backend/src/test/java/com/coffeeshop/security/JwtUtilsTest.java) · [Security authorization tests](backend/src/test/java/com/coffeeshop/security/SecurityAuthorizationIntegrationTest.java) · [Frontend routing tests](frontend/src/routeUtils.test.mjs)
 
 ## 📈 Engineering Metrics
 
@@ -84,7 +98,11 @@ Workflow: [CI](.github/workflows/ci.yml) · [Backend inventory tests](backend/sr
 | React application pages | **9** |
 | RBAC roles | **4** — ADMIN, CASHIER, BARISTA, INVENTORY_MANAGER |
 | Backend automated test files | **5** under `backend/src/test` |
-| Frontend test runner | **Node.js built-in test runner** configured with role-routing tests |
+| Backend automated test cases | **27** |
+| Frontend automated test files | **1** |
+| Frontend automated test cases | **5** |
+| Total automated test cases | **32** |
+| Frontend test runner | **Node.js built-in test runner** |
 | GitHub Actions workflows | **1** under `.github/workflows` |
 
 ### Delivery & Runtime KPIs (DORA-aligned)
@@ -108,11 +126,11 @@ The project does not currently expose enough deployment and incident telemetry t
 | Error rate (4xx / 5xx) | Not measured | Aggregate HTTP response metrics from application telemetry |
 | Availability / uptime | Not measured | External uptime monitoring over a stated time window |
 | Database query latency | Not measured | Database query metrics and slow-query logging |
-| Automated test coverage | Not measured | Add and execute backend/frontend test suites with coverage reporting |
+| Automated test coverage | Not measured | Configure JaCoCo for backend and a frontend coverage tool, then publish reports in CI |
 
 **Why no performance percentages are shown:** figures such as “50% faster”, “99.9% uptime”, or “80% test coverage” would be misleading without a recorded baseline, test conditions, and repeatable measurement. The repository currently provides a foundation for measuring these KPIs, but does not provide the evidence to report values yet.
 
-**Recommended next instrumentation:** add backend unit/integration tests and JaCoCo coverage, configure a real frontend test runner, introduce CI checks, and publish deployment/incident events plus HTTP latency/error metrics. Then report DORA metrics over a defined rolling window.
+**Recommended next instrumentation:** add broader business API, UI, and database integration scenarios; configure JaCoCo and frontend coverage reporting; and publish deployment/incident events plus HTTP latency/error metrics. Then report DORA metrics over a defined rolling window.
 
 **References:** [DORA software delivery performance metrics](https://dora.dev/guides/dora-metrics/) · [DORA metrics history and the five-metric model](https://dora.dev/insights/dora-metrics-history/)
 
