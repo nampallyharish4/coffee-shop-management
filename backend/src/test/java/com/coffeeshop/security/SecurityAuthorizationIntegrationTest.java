@@ -46,7 +46,7 @@ class SecurityAuthorizationIntegrationTest {
                 .andExpect(status().isUnauthorized())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.path").value("/api/orders"));
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.startsWith("Unauthorized:")));
 
         verifyNoInteractions(orderService);
     }
