@@ -157,4 +157,80 @@ class OrderServiceTest {
 
         verify(orderRepository, never()).save(any(Order.class));
     }
+
+    @Test
+    void getAllOrdersMapsRepositoryResults() {
+        when(orderRepository.findAll()).thenReturn(java.util.List.of(order));
+
+        var result = orderService.getAllOrders();
+
+        assertEquals(1, result.size());
+        assertEquals(42L, result.get(0).getId());
+        assertEquals("Test Cashier", result.get(0).getCashierName());
+        verify(orderRepository).findAll();
+    }
+
+    @Test
+    void getOrdersByStatusFiltersUsingEnumValue() {
+        when(orderRepository.findByStatus(Order.OrderStatus.CREATED))
+                .thenReturn(java.util.List.of(order));
+
+        var result = orderService.getOrdersByStatus("CREATED");
+
+        assertEquals(1, result.size());
+        assertEquals("CREATED", result.get(0).getStatus());
+        verify(orderRepository).findByStatus(Order.OrderStatus.CREATED);
+    }
+
+    @Test
+    void getOrdersByStatusRejectsUnknownStatus() {
+        assertThrows(IllegalArgumentException.class,
+                () -> orderService.getOrdersByStatus("IN_TRANSIT"));
+        verifyNoInteractions(orderRepository);
+    }
+
+    @Test
+    void getOrderByIdReturnsMappedOrder() {
+        when(orderRepository.findById(42L)).thenReturn(Optional.of(order));
+
+        OrderDTO result = orderService.getOrderById(42L);
+
+        assertEquals(42L, result.getId());
+        assertEquals(new BigDecimal("105.00"), result.getTotal());
+    }
+
+    @Test
+    void getOrderByIdThrowsWhenMissing() {
+        when(orderRepository.findById(404L)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class,
+                () -> orderService.getOrderById(404L));
+    }
+
+    @Test
+    void resetRevenueCancelsCompletedOrdersAndReturnsCount() {
+        Order completed = new Order();
+        completed.setStatus(Order.OrderStatus.COMPLETED);
+        Order alreadyCancelled = new Order();
+        alreadyCancelled.setStatus(Order.OrderStatus.CANCELLED);
+        when(orderRepository.findByStatus(Order.OrderStatus.COMPLETED))
+                .thenReturn(java.util.List.of(completed, alreadyCancelled));
+
+        int count = orderService.resetRevenue();
+
+        assertEquals(1, count);
+        assertEquals(Order.OrderStatus.CANCELLED, completed.getStatus());
+        assertEquals("Revenue reset", completed.getCancellationReason());
+        verify(orderRepository).save(completed);
+        verify(orderRepository, times(1)).save(any(Order.class));
+    }
+
+    @Test
+    void deleteAllOrdersClearsUsageBeforeOrders() {
+        orderService.deleteAllOrders();
+
+        var inOrder = inOrder(inventoryUsageRepository, orderRepository);
+        inOrder.verify(inventoryUsageRepository).deleteAll();
+        inOrder.verify(orderRepository).deleteAll();
+    }
 }
