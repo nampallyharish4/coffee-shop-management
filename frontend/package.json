@@ -22,7 +22,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "echo \"No test runner configured\""
+    "test": "node --test src/routeUtils.test.js"
   },
   "browserslist": {
     "production": [
