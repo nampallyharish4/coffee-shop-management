@@ -15,7 +15,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -55,8 +54,8 @@ class AnalyticsServiceTest {
         assertEquals(2L, result.get("orderCount"));
         assertEquals(new BigDecimal("12.50"), result.get("averageOrderValue"));
         assertEquals("weekly", result.get("period"));
-        assertTrue((LocalDateTime) result.get("startDate") != null);
-        assertTrue((LocalDateTime) result.get("endDate") != null);
+        assertNotNull(result.get("startDate"));
+        assertNotNull(result.get("endDate"));
     }
 
     @Test
@@ -105,7 +104,8 @@ class AnalyticsServiceTest {
     void inventoryUsageMapsRepositorySummaryAndExcludesCancelledOrders() {
         when(inventoryUsageRepository.findUsageSummary(
                 any(LocalDateTime.class), any(LocalDateTime.class), eq(Order.OrderStatus.CANCELLED)))
-                .thenReturn(List.of(new Object[]{"Coffee Beans", new BigDecimal("2.50")}));
+                .thenReturn(java.util.Collections.singletonList(
+                        new Object[]{"Coffee Beans", new BigDecimal("2.50")}));
 
         List<Map<String, Object>> result = analyticsService.getInventoryUsage("daily");
 
