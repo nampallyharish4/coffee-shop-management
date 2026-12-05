@@ -57,6 +57,16 @@ This system provides a comprehensive solution for coffee shop owners and staff. 
 
 ---
 
+## 🧪 Quality Engineering & CI
+
+- **Backend unit tests:** Mockito/JUnit 5 tests cover inventory stock addition, missing-item handling, and deletion behavior
+- **Frontend unit tests:** Node's built-in test runner covers role-based landing-page routing
+- **Continuous integration:** GitHub Actions runs backend Maven verification, frontend unit tests, and the production frontend build on pushes and pull requests targeting `main`
+- **Current test scope:** focused starter coverage, not comprehensive application coverage; integration, API, UI, and database tests remain to be added
+- **Coverage reporting:** not yet configured; no coverage percentage is claimed
+
+Workflow: [CI](.github/workflows/ci.yml) · [Backend tests](backend/src/test/java/com/coffeeshop/service/InventoryServiceTest.java) · [Frontend routing tests](frontend/src/routeUtils.test.mjs)
+
 ## 📈 Engineering Metrics
 
 > **Measurement note:** The figures below are a static audit of the repository's `main` branch, not production telemetry. Runtime performance numbers are intentionally not claimed without repeatable load tests and monitoring data.
