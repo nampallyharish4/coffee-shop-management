@@ -57,6 +57,56 @@ This system provides a comprehensive solution for coffee shop owners and staff. 
 
 ---
 
+## 📈 Engineering Metrics
+
+> **Measurement note:** The figures below are a static audit of the repository's `main` branch, not production telemetry. Runtime performance numbers are intentionally not claimed without repeatable load tests and monitoring data.
+
+### Codebase Snapshot
+
+| Metric | Repository evidence |
+| :--- | :--- |
+| REST API endpoints | **35** route mappings across 7 Spring MVC controllers |
+| Backend service classes | **6** |
+| Data repositories | **9** |
+| JPA entity classes | **10** |
+| API DTO classes | **10** |
+| React application pages | **9** |
+| RBAC roles | **4** — ADMIN, CASHIER, BARISTA, INVENTORY_MANAGER |
+| Backend automated test files | **0 found** under `backend/src/test` |
+| Frontend test runner | **Not configured** — the current `npm test` script is a placeholder |
+| GitHub Actions workflows | **0 found** under `.github/workflows` |
+
+### Delivery & Runtime KPIs (DORA-aligned)
+
+The project does not currently expose enough deployment and incident telemetry to calculate DORA delivery performance. These values are therefore **Not measured**, not zero.
+
+| KPI | Industry-standard definition | Current status |
+| :--- | :--- | :--- |
+| Change lead time | Commit to successful production deployment | Not measured — deployment timestamps are not collected |
+| Deployment frequency | Successful production deployments over time | Not measured — no deployment event history is tracked in-repository |
+| Failed deployment recovery time | Time to restore service after a change-induced production failure | Not measured — no incident/recovery records are available |
+| Change failure rate | Production deployments that require rollback or hotfix | Not measured — no deployment outcome tracking |
+| Deployment rework rate | Unplanned deployments made to remediate production issues | Not measured — no rework classification is tracked |
+
+### Application Performance & Reliability
+
+| Metric | Current status | How to obtain a defensible value |
+| :--- | :--- | :--- |
+| API p50 / p95 / p99 latency | Not measured | Instrument endpoints and run a documented load test |
+| Throughput (requests/second) | Not measured | Load test with a defined workload and environment |
+| Error rate (4xx / 5xx) | Not measured | Aggregate HTTP response metrics from application telemetry |
+| Availability / uptime | Not measured | External uptime monitoring over a stated time window |
+| Database query latency | Not measured | Database query metrics and slow-query logging |
+| Automated test coverage | Not measured | Add and execute backend/frontend test suites with coverage reporting |
+
+**Why no performance percentages are shown:** figures such as “50% faster”, “99.9% uptime”, or “80% test coverage” would be misleading without a recorded baseline, test conditions, and repeatable measurement. The repository currently provides a foundation for measuring these KPIs, but does not provide the evidence to report values yet.
+
+**Recommended next instrumentation:** add backend unit/integration tests and JaCoCo coverage, configure a real frontend test runner, introduce CI checks, and publish deployment/incident events plus HTTP latency/error metrics. Then report DORA metrics over a defined rolling window.
+
+**References:** [DORA software delivery performance metrics](https://dora.dev/guides/dora-metrics/) · [DORA metrics history and the five-metric model](https://dora.dev/insights/dora-metrics-history/)
+
+---
+
 ## 📥 Getting Started
 
 ### 1. Prerequisites
