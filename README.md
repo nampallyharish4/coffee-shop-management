@@ -62,10 +62,11 @@ This system provides a comprehensive solution for coffee shop owners and staff. 
 - **Backend unit tests:** Mockito/JUnit 5 tests cover inventory stock operations, order status/cancellation rules, user-details loading and role mapping, and JWT validation
 - **Frontend unit tests:** Node's built-in test runner covers role-based landing-page routing
 - **Continuous integration:** GitHub Actions runs backend Maven verification, frontend unit tests, and the production frontend build on pushes and pull requests targeting `main`
-- **Current test scope:** focused starter coverage, not comprehensive application coverage; integration, API, UI, and database tests remain to be added
+- **Security integration tests:** MockMvc exercises the real Spring Security filter chain for unauthenticated/invalid-token requests and role-based order permissions
+- **Current test scope:** focused starter coverage, not comprehensive application coverage; broader business API, UI, and database integration tests remain to be added
 - **Coverage reporting:** not yet configured; no coverage percentage is claimed
 
-Workflow: [CI](.github/workflows/ci.yml) · [Backend inventory tests](backend/src/test/java/com/coffeeshop/service/InventoryServiceTest.java) · [Backend order tests](backend/src/test/java/com/coffeeshop/service/OrderServiceTest.java) · [Authentication tests](backend/src/test/java/com/coffeeshop/security/UserDetailsServiceImplTest.java) · [JWT tests](backend/src/test/java/com/coffeeshop/security/JwtUtilsTest.java) · [Frontend routing tests](frontend/src/routeUtils.test.mjs)
+Workflow: [CI](.github/workflows/ci.yml) · [Backend inventory tests](backend/src/test/java/com/coffeeshop/service/InventoryServiceTest.java) · [Backend order tests](backend/src/test/java/com/coffeeshop/service/OrderServiceTest.java) · [Authentication tests](backend/src/test/java/com/coffeeshop/security/UserDetailsServiceImplTest.java) · [JWT tests](backend/src/test/java/com/coffeeshop/security/JwtUtilsTest.java) · [Security authorization integration tests](backend/src/test/java/com/coffeeshop/security/SecurityAuthorizationIntegrationTest.java) · [Frontend routing tests](frontend/src/routeUtils.test.mjs)
 
 ## 📈 Engineering Metrics
 
@@ -82,7 +83,7 @@ Workflow: [CI](.github/workflows/ci.yml) · [Backend inventory tests](backend/sr
 | API DTO classes | **10** |
 | React application pages | **9** |
 | RBAC roles | **4** — ADMIN, CASHIER, BARISTA, INVENTORY_MANAGER |
-| Backend automated test files | **4** under `backend/src/test` |
+| Backend automated test files | **5** under `backend/src/test` |
 | Frontend test runner | **Node.js built-in test runner** configured with role-routing tests |
 | GitHub Actions workflows | **1** under `.github/workflows` |
 
