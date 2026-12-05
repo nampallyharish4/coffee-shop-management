@@ -84,7 +84,7 @@ Workflow: [CI](.github/workflows/ci.yml) · [Backend inventory tests](backend/sr
 | RBAC roles | **4** — ADMIN, CASHIER, BARISTA, INVENTORY_MANAGER |
 | Backend automated test files | **4** under `backend/src/test` |
 | Frontend test runner | **Node.js built-in test runner** configured with role-routing tests |
-| GitHub Actions workflows | **0 found** under `.github/workflows` |
+| GitHub Actions workflows | **1** under `.github/workflows` |
 
 ### Delivery & Runtime KPIs (DORA-aligned)
 
