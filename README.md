@@ -11,7 +11,7 @@ A robust, enterprise-grade **Full-Stack Coffee Shop Management System** designed
 
 ## 🌟 Overview
 
-This system provides a comprehensive solution for coffee shop owners and staff. It features a modern, responsive React frontend coupled with a secure, high-performance Spring Boot backend. 
+This system provides a comprehensive solution for coffee shop owners and staff. It features a modern, responsive React frontend coupled with a secure, high-performance Spring Boot backend.
 
 ### 🎯 Key Target Roles
 - **Admins:** Oversee the entire operation, manage users, and analyze business growth.
@@ -49,26 +49,25 @@ This system provides a comprehensive solution for coffee shop owners and staff. 
 
 | Component | Technology |
 | :--- | :--- |
-| **Backend** | Spring Boot 3.2, Java 21, Spring Security (JWT), Hibernate, JPA |
+| **Backend** | Spring Boot 3.4.1, Java 21, Spring Security (JWT), Hibernate, JPA |
 | **Frontend** | React 18, Material UI (MUI), Recharts, Axios |
 | **Database** | MySQL 8.0 |
 | **Documentation** | Swagger / OpenAPI 3.0 |
+| **Testing / Coverage** | JUnit 5, Mockito, MockMvc, JaCoCo |
 | **Deployment** | Docker Ready (or Local) |
 
 ---
 
 ## 🧪 Quality Engineering & CI
 
-- **Backend tests:** JUnit 5 and Mockito cover inventory operations, order status/cancellation rules, user-details loading and role mapping, JWT validation, and HTTP security authorization.
+- **Backend unit tests:** JUnit 5 and Mockito cover inventory stock operations, order status/cancellation rules, user-details loading and role mapping, and JWT validation.
 - **Security integration tests:** MockMvc exercises the configured Spring Security filter chain for unauthenticated/invalid-token requests and role-based order permissions.
 - **Frontend tests:** Node.js built-in test runner covers role-based landing-page routing.
-- **Continuous integration:** GitHub Actions runs backend Maven verification, frontend unit tests, and the production frontend build on pushes and pull requests targeting `main`.
-- **Test scope:** Focused starter coverage; broader business API, UI, and database integration scenarios remain to be added.
-- **Coverage reporting:** Not yet configured; no coverage percentage is claimed.
+- **Continuous integration:** GitHub Actions runs backend Maven verification, frontend unit tests, and the production frontend build on pushes to `main` and `feature/**` branches and pull requests targeting `main`.
+- **Coverage reporting:** JaCoCo runs in the Maven `verify` lifecycle and generates HTML and XML backend coverage reports.
+- **CI artifact:** The `backend-jacoco-report` artifact is retained for 14 days. The report from CI run #16 was inspected to produce the backend figures below.
 
-### Test Metrics
-
-The counts below reflect the test cases currently present in the repository, not code coverage.
+### Test Metrics (repository test inventory)
 
 | Test suite | Test files | Test cases | Framework / focus |
 | :--- | ---: | ---: | :--- |
@@ -78,9 +77,30 @@ The counts below reflect the test cases currently present in the repository, not
 | Frontend unit tests | 1 | 5 | Node.js built-in test runner — role-based routing |
 | **Overall total** | **6** | **32** | **Backend and frontend test cases** |
 
-**CI validation:** The latest workflow run on the merged `main` commit completed successfully for both the Java 21 backend test job and the Node.js 20 frontend test/build job. See [latest CI run](https://github.com/nampallyharish4/coffee-shop-management/actions/runs/47479947726).
+### Measured Backend Coverage (JaCoCo)
 
-Workflow and test sources: [CI workflow](.github/workflows/ci.yml) · [Inventory tests](backend/src/test/java/com/coffeeshop/service/InventoryServiceTest.java) · [Order tests](backend/src/test/java/com/coffeeshop/service/OrderServiceTest.java) · [User details tests](backend/src/test/java/com/coffeeshop/security/UserDetailsServiceImplTest.java) · [JWT tests](backend/src/test/java/com/coffeeshop/security/JwtUtilsTest.java) · [Security authorization tests](backend/src/test/java/com/coffeeshop/security/SecurityAuthorizationIntegrationTest.java) · [Frontend routing tests](frontend/src/routeUtils.test.mjs)
+| Coverage metric | Covered | Total | Coverage |
+| :--- | ---: | ---: | ---: |
+| Instructions | 1,153 | 5,391 | **21.39%** |
+| Lines | 229 | 942 | **24.31%** |
+| Branches | 26 | 164 | **15.85%** |
+| Methods | 66 | 196 | **33.67%** |
+| Classes | 18 | 33 | **54.55%** |
+
+**Measurement context:** GitHub Actions CI run [#16](https://github.com/nampallyharish4/coffee-shop-management/actions/runs/47483091693) completed successfully on the JaCoCo feature branch. These are backend production-code coverage figures from that run, not frontend coverage. They are a baseline for prioritizing additional tests; they are not a claim of comprehensive coverage.
+
+**Run backend tests and generate coverage locally:**
+
+```bash
+cd backend
+./mvnw clean verify
+```
+
+On Windows, use `mvnw.cmd clean verify` (or `mvn clean verify` if Maven is installed).
+
+After a successful build, open `backend/target/site/jacoco/index.html` for the HTML report. The machine-readable report is `backend/target/site/jacoco/jacoco.xml`.
+
+Workflow: [CI](.github/workflows/ci.yml) · [Inventory tests](backend/src/test/java/com/coffeeshop/service/InventoryServiceTest.java) · [Order tests](backend/src/test/java/com/coffeeshop/service/OrderServiceTest.java) · [User details tests](backend/src/test/java/com/coffeeshop/security/UserDetailsServiceImplTest.java) · [JWT tests](backend/src/test/java/com/coffeeshop/security/JwtUtilsTest.java) · [Security authorization tests](backend/src/test/java/com/coffeeshop/security/SecurityAuthorizationIntegrationTest.java) · [Frontend routing tests](frontend/src/routeUtils.test.mjs)
 
 ## 📈 Engineering Metrics
 
@@ -97,13 +117,12 @@ Workflow and test sources: [CI workflow](.github/workflows/ci.yml) · [Inventory
 | API DTO classes | **10** |
 | React application pages | **9** |
 | RBAC roles | **4** — ADMIN, CASHIER, BARISTA, INVENTORY_MANAGER |
-| Backend automated test files | **5** under `backend/src/test` |
+| Backend automated test files | **5** |
 | Backend automated test cases | **27** |
 | Frontend automated test files | **1** |
 | Frontend automated test cases | **5** |
 | Total automated test cases | **32** |
-| Frontend test runner | **Node.js built-in test runner** |
-| GitHub Actions workflows | **1** under `.github/workflows` |
+| GitHub Actions workflows | **1** |
 
 ### Delivery & Runtime KPIs (DORA-aligned)
 
@@ -126,13 +145,12 @@ The project does not currently expose enough deployment and incident telemetry t
 | Error rate (4xx / 5xx) | Not measured | Aggregate HTTP response metrics from application telemetry |
 | Availability / uptime | Not measured | External uptime monitoring over a stated time window |
 | Database query latency | Not measured | Database query metrics and slow-query logging |
-| Automated test coverage | Not measured | Configure JaCoCo for backend and a frontend coverage tool, then publish reports in CI |
+| Backend line coverage | **24.31%** — JaCoCo CI run #16 | Increase service/controller test coverage and track subsequent CI reports |
+| Backend branch coverage | **15.85%** — JaCoCo CI run #16 | Add tests for conditional and authorization paths |
 
-**Why no performance percentages are shown:** figures such as “50% faster”, “99.9% uptime”, or “80% test coverage” would be misleading without a recorded baseline, test conditions, and repeatable measurement. The repository currently provides a foundation for measuring these KPIs, but does not provide the evidence to report values yet.
+**Why no performance percentages are shown:** figures such as “50% faster” or “99.9% uptime” would be misleading without a recorded baseline, test conditions, and repeatable measurement. Coverage percentages above are measured from the generated JaCoCo report and should not be confused with performance metrics.
 
-**Recommended next instrumentation:** add broader business API, UI, and database integration scenarios; configure JaCoCo and frontend coverage reporting; and publish deployment/incident events plus HTTP latency/error metrics. Then report DORA metrics over a defined rolling window.
-
-**References:** [DORA software delivery performance metrics](https://dora.dev/guides/dora-metrics/) · [DORA metrics history and the five-metric model](https://dora.dev/insights/dora-metrics-history/)
+**References:** [JaCoCo Maven Plugin](https://www.jacoco.org/jacoco/trunk/doc/maven.html) · [DORA software delivery performance metrics](https://dora.dev/guides/dora-metrics/)
 
 ---
 
@@ -210,7 +228,6 @@ Once the backend is running, access the interactive Swagger UI at:
 👉 [http://localhost:8081/swagger-ui/index.html](http://localhost:8081/swagger-ui/index.html)
 
 ---
-
 
 ## 🛡️ License
 

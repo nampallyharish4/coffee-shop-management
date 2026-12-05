@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'feature/**']
   pull_request:
     branches: [main]
 
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   backend:
-    name: Backend tests (Java 21)
+    name: Backend tests and coverage (Java 21)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -26,8 +26,18 @@ jobs:
           java-version: '21'
           cache: maven
           cache-dependency-path: backend/pom.xml
-      - name: Run backend tests
-        run: mvn --batch-mode --no-transfer-progress verify
+      - name: Run backend tests and generate JaCoCo report
+        run: mvn --batch-mode --no-transfer-progress clean verify
+      - name: Upload JaCoCo coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-jacoco-report
+          path: |
+            backend/target/site/jacoco/index.html
+            backend/target/site/jacoco/jacoco.xml
+          if-no-files-found: warn
+          retention-days: 14
 
   frontend:
     name: Frontend tests and build (Node 20)
