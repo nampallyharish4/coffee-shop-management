@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "https://coffee-shop-backend-4b02.onrender.com/api/$1"
+      "destination": "https://coffee-shop-temporary-backend.onrender.com/api/$1"
     },
     {
       "source": "/(.*)",
