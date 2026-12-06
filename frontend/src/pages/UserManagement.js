@@ -80,7 +80,11 @@ const UserManagement = () => {
       loadUsers();
       resetForm();
     } catch (error) {
-      showSnackbar(error.response?.data?.message || 'Failed to save user. Please try again.', 'error');
+      const response = error.response?.data;
+      const details = response?.message === 'Validation failed'
+        ? Object.values(response.data || {}).filter(value => typeof value === 'string').join(' ')
+        : '';
+      showSnackbar(details || response?.message || 'Failed to save user. Please try again.', 'error');
     } finally {
       setIsSaving(false);
     }
