@@ -2,7 +2,7 @@
 
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2.0-brightgreen.svg)](https://spring.io/projects/spring-boot)
 [![React](https://img.shields.io/badge/React-18.2.0-blue.svg)](https://reactjs.org/)
-[![MySQL](https://img.shields.io/badge/MySQL-8.0-orange.svg)](https://www.mysql.com/)
+[![Supabase](https://img.shields.io/badge/Database-Supabase%20PostgreSQL-3ECF8E.svg)](https://supabase.com/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 A robust, enterprise-grade **Full-Stack Coffee Shop Management System** designed to streamline operations, from order taking to inventory tracking and performance analytics.
@@ -51,7 +51,7 @@ This system provides a comprehensive solution for coffee shop owners and staff. 
 | :--- | :--- |
 | **Backend** | Spring Boot 3.4.1, Java 21, Spring Security (JWT), Hibernate, JPA |
 | **Frontend** | React 18, Material UI (MUI), Recharts, Axios |
-| **Database** | MySQL 8.0 |
+| **Database** | Supabase PostgreSQL (deployment) / MySQL 8.0 (local development) |
 | **Documentation** | Swagger / OpenAPI 3.0 |
 | **Testing / Coverage** | JUnit 5, Mockito, MockMvc, JaCoCo |
 | **Deployment** | Docker Ready (or Local) |
@@ -163,11 +163,13 @@ The project does not currently expose enough deployment and incident telemetry t
 - **Maven** (included via wrapper).
 
 ### 2. Database Initialization
-Run the following script in your MySQL environment:
+For local development with MySQL, run the following script in your MySQL environment:
 ```sql
 source setup-mysql.sql;
 ```
 *This creates the `coffee_shop` database and a dedicated user `coffee_admin`.*
+
+For deployment, the backend connects to Supabase PostgreSQL using `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD`. Configure these as secret environment variables in Render; see [the MySQL-to-Supabase migration and deployment guide](documentation/MYSQL_TO_SUPABASE_MIGRATION.md). The frontend continues to call the Spring Boot API and does not connect directly to the database.
 
 ### 3. Quick Launch (Recommended)
 Simply run the root-level batch script:
