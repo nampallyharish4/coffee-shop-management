@@ -1,0 +1,44 @@
+services:
+  - type: web
+    name: coffee-shop-temporary-backend
+    region: oregon
+    branch: codex/render-postgres-demo
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    envVars:
+      - key: DB_HOST
+        fromDatabase:
+          name: coffee-shop-temporary-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: coffee-shop-temporary-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: coffee-shop-temporary-db
+          property: database
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: coffee-shop-temporary-db
+          property: user
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromDatabase:
+          name: coffee-shop-temporary-db
+          property: password
+      - key: SPRING_DATASOURCE_DRIVER
+        value: org.postgresql.Driver
+      - key: SPRING_JPA_DIALECT
+        value: org.hibernate.dialect.PostgreSQLDialect
+      - key: DEMO_ADMIN_PASSWORD
+        generateValue: true
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRATION
+        value: '86400000'
+      - key: ALLOWED_ORIGINS
+        value: 'https://coffee-shop-management-lime.vercel.app'
+      - key: PORT
+        value: '8081'

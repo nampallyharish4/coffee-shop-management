@@ -37,6 +37,11 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) throws Exception {
         initializeRoles();
+        String demoAdminPassword = System.getenv("DEMO_ADMIN_PASSWORD");
+        if (demoAdminPassword != null && !demoAdminPassword.isBlank()) {
+            initializeDemoAdmin(demoAdminPassword);
+            return;
+        }
         initializeUsers();
         initializeInventory();
         initializeMenu();
@@ -49,6 +54,20 @@ public class DataInitializer implements CommandLineRunner {
                 role.setName(roleName);
                 roleRepository.save(role);
             }
+        }
+    }
+
+    private void initializeDemoAdmin(String password) {
+        if (userRepository.findByEmail("admin@coffeeshop.com").isEmpty()) {
+            User admin = new User();
+            admin.setName("Admin User");
+            admin.setEmail("admin@coffeeshop.com");
+            admin.setPassword(passwordEncoder.encode(password));
+            admin.setActive(true);
+            Set<Role> adminRoles = new HashSet<>();
+            adminRoles.add(roleRepository.findByName(Role.RoleName.ROLE_ADMIN).get());
+            admin.setRoles(adminRoles);
+            userRepository.save(admin);
         }
     }
 
