@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: coffee-shop-supabase-backend
+    region: singapore
+    branch: codex/supabase-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    healthCheckPath: /api/menu/active
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        value: jdbc:postgresql://aws-1-ap-south-1.pooler.supabase.com:5432/postgres?currentSchema=coffee_shop&sslmode=verify-full&sslrootcert=/app/supabase-ca.crt
+      - key: SPRING_DATASOURCE_USERNAME
+        value: coffee_shop_app.grfawpgkwqysasfhukni
+      - key: SPRING_DATASOURCE_PASSWORD
+        generateValue: true
+      - key: SPRING_DATASOURCE_DRIVER
+        value: org.postgresql.Driver
+      - key: SPRING_JPA_DIALECT
+        value: org.hibernate.dialect.PostgreSQLDialect
+      - key: SPRING_JPA_HIBERNATE_DDL_AUTO
+        value: none
+      - key: SPRING_SQL_INIT_MODE
+        value: never
+      - key: SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE
+        value: '3'
+      - key: DEMO_ADMIN_PASSWORD
+        generateValue: true
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRATION
+        value: '86400000'
+      - key: ALLOWED_ORIGINS
+        value: https://coffee-shop-management-lime.vercel.app
+      - key: PORT
+        value: '8081'
