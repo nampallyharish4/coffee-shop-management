@@ -68,6 +68,9 @@ public class InventoryService {
 
     @Transactional
     public InventoryItemDTO addStock(long id, InventoryItemDTO dto) {
+        if (dto.getCurrentStock() == null || dto.getCurrentStock().signum() <= 0) {
+            throw new IllegalArgumentException("Stock addition must be positive");
+        }
         InventoryItem item = inventoryItemRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Inventory item not found"));
         item.setCurrentStock(item.getCurrentStock().add(dto.getCurrentStock()));

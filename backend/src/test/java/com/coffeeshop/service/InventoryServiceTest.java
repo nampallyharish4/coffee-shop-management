@@ -62,6 +62,14 @@ class InventoryServiceTest {
     }
 
     @Test
+    void addStockRejectsNegativeQuantity() {
+        InventoryItemDTO request = new InventoryItemDTO();
+        request.setCurrentStock(new BigDecimal("-1.00"));
+        assertThrows(IllegalArgumentException.class, () -> inventoryService.addStock(7L, request));
+        verifyNoInteractions(inventoryItemRepository);
+    }
+
+    @Test
     void addStockThrowsWhenInventoryItemDoesNotExist() {
         when(inventoryItemRepository.findByIdForUpdate(404L)).thenReturn(Optional.empty());
 
