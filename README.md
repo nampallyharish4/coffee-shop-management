@@ -102,6 +102,14 @@ After a successful build, open `backend/target/site/jacoco/index.html` for the H
 
 Workflow: [CI](.github/workflows/ci.yml) · [Inventory tests](backend/src/test/java/com/coffeeshop/service/InventoryServiceTest.java) · [Order tests](backend/src/test/java/com/coffeeshop/service/OrderServiceTest.java) · [Analytics tests](backend/src/test/java/com/coffeeshop/service/AnalyticsServiceTest.java) · [Menu service tests](backend/src/test/java/com/coffeeshop/service/MenuServiceTest.java) · [User service tests](backend/src/test/java/com/coffeeshop/service/UserServiceTest.java) · [Auth service tests](backend/src/test/java/com/coffeeshop/service/AuthServiceTest.java) · [User details tests](backend/src/test/java/com/coffeeshop/security/UserDetailsServiceImplTest.java) · [JWT tests](backend/src/test/java/com/coffeeshop/security/JwtUtilsTest.java) · [Security authorization tests](backend/src/test/java/com/coffeeshop/security/SecurityAuthorizationIntegrationTest.java) · [Frontend routing tests](frontend/src/routeUtils.test.mjs)
 
+### PostgreSQL integration tests and health monitoring
+
+CI provisions a disposable PostgreSQL 16 instance and runs concurrent checkout, rollback, idempotency and cancellation tests against actual transactions. The suite is opt-in locally (`RUN_POSTGRES_INTEGRATION_TESTS=true`) and uses only the hard-coded local test database `coffee_shop_test`; never point the test database at production.
+
+Health probes: `/actuator/health`, `/actuator/health/liveness`, and `/actuator/health/readiness` expose status only. Readiness checks database connectivity. Other Actuator endpoints are denied. Render uses the readiness endpoint. Micrometer collects internal metrics; no external metrics collector or alerting service is configured yet.
+
+Dependabot is configured for Maven, npm and GitHub Actions updates. Dependency review checks newly introduced vulnerable dependencies on PRs; it does not certify that all existing dependencies are safe.
+
 ## 📈 Engineering Metrics
 
 > **Measurement note:** The figures below are a static audit of the repository's `main` branch, not production telemetry. Runtime performance numbers are intentionally not claimed without repeatable load tests and monitoring data.
