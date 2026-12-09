@@ -4,7 +4,7 @@ services:
     runtime: docker
     healthCheckPath: /actuator/health/readiness
     dockerfilePath: ./backend/Dockerfile
-    dockerContext: ./backend
+    dockerContext: .
     plan: free
     envVars:
       - key: SPRING_DATASOURCE_USERNAME
