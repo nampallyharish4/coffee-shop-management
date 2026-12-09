@@ -84,25 +84,66 @@ const Dashboard = () => {
   const loadAnalytics = useCallback(async () => {
     setIsLoading(true);
     try {
-      const [sales, items, staff, usage] = await Promise.all([
-        analyticsService.getSales(range),
-        analyticsService.getTopItems(range),
-        analyticsService.getStaffPerformance(range),
-        analyticsService.getInventoryUsage(range),
-      ]);
-      setSalesSummary(
-        sales.data.data || {
-          totalRevenue: 0,
-          orderCount: 0,
-          averageOrderValue: 0,
+      const requests = [
+        {
+          label: 'sales summary',
+          promise: analyticsService.getSales(range),
+          setData: setSalesSummary,
+          fallback: {
+            totalRevenue: 0,
+            orderCount: 0,
+            averageOrderValue: 0,
+          },
         },
-      );
-      setTopItems(items.data.data || []);
-      setStaffPerformance(staff.data.data || []);
-      setInventoryUsage(usage.data.data || []);
-    } catch (error) {
-      console.error('Failed to load analytics:', error);
-      setAlert({ open: true, message: 'Failed to load analytics data. Please try again.', severity: 'error' });
+        {
+          label: 'top-selling items',
+          promise: analyticsService.getTopItems(range),
+          setData: setTopItems,
+          fallback: [],
+        },
+        {
+          label: 'staff performance',
+          promise: analyticsService.getStaffPerformance(range),
+          setData: setStaffPerformance,
+          fallback: [],
+        },
+        {
+          label: 'inventory usage',
+          promise: analyticsService.getInventoryUsage(range),
+          setData: setInventoryUsage,
+          fallback: [],
+        },
+      ];
+      const results = await Promise.allSettled(requests.map(({ promise }) => promise));
+      const failedRequests = [];
+
+      results.forEach((result, index) => {
+        const request = requests[index];
+        if (result.status === 'fulfilled') {
+          request.setData(result.value.data.data || request.fallback);
+        } else {
+          console.error(`Failed to load ${request.label}:`, result.reason);
+          request.setData(request.fallback);
+          const status = result.reason?.response?.status;
+          failedRequests.push(status ? `${request.label} (HTTP ${status})` : request.label);
+        }
+      });
+
+      if (failedRequests.length > 0) {
+        setAlert({
+          open: true,
+          message: failedRequests.length === requests.length
+            ? `Unable to load dashboard analytics: ${failedRequests.join(', ')}. Please try again.`
+            : `Unable to load ${failedRequests.join(', ')}. Other dashboard analytics remain available.`,
+          severity: 'warning',
+        });
+      } else {
+        setAlert((current) => (
+          current.message.startsWith('Unable to load ')
+            ? { ...current, open: false }
+            : current
+        ));
+      }
     } finally {
       setIsLoading(false);
     }
