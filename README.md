@@ -85,6 +85,10 @@ mvn spring-boot:run
 ```
 The Supabase profile uses PostgreSQL over SSL and validates the existing schema instead of changing it. The default profile and MySQL setup remain available for local development.
 
+For Render, use the Supabase **Session pooler** connection details because Render services use IPv4. Set `SPRING_DATASOURCE_URL` to the JDBC form of the pooler URL shown in Supabase:
+`jdbc:postgresql://<session-pooler-host>:5432/postgres?sslmode=require&currentSchema=public`
+The shared pooler username must include the project reference, for example `postgres.grfawpgkwqysasfhukni`; keep the database password in `SPRING_DATASOURCE_PASSWORD`. The Render Blueprint prompts for the pooler URL rather than storing it in the repository.
+
 ### CI/CD
 GitHub Actions runs the backend Maven verification and frontend production build on pushes and pull requests targeting `main`. The Render Blueprint is configured to deploy after the linked branch's CI checks pass. Ensure the Render service is linked to this repository and its Blueprint has been synced for the deploy trigger to take effect.
 
