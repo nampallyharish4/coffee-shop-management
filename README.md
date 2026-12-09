@@ -85,6 +85,9 @@ mvn spring-boot:run
 ```
 The Supabase profile uses PostgreSQL over SSL and validates the existing schema instead of changing it. The default profile and MySQL setup remain available for local development.
 
+### CI/CD
+GitHub Actions runs the backend Maven verification and frontend production build on pushes and pull requests targeting `main`. The Render Blueprint is configured to deploy after the linked branch's CI checks pass. Ensure the Render service is linked to this repository and its Blueprint has been synced for the deploy trigger to take effect.
+
 ### 3. Quick Launch (Recommended)
 Simply run the root-level batch script:
 ```bash
