@@ -175,6 +175,8 @@ For deployment, the backend connects to Supabase PostgreSQL using `SPRING_DATASO
 
 Set `JWT_SECRET` to a unique random secret of at least 32 characters in the backend environment before launching. For example, use `openssl rand -hex 32` to generate one; do not commit the generated value. Rotate any existing installation that used the former built-in fallback.
 
+Login attempts are throttled per source address and address/account pair in each backend process. This is a bounded, in-memory safeguard, not a distributed rate limiter; deploy a trusted edge limiter for multi-instance or proxied deployments.
+
 Destructive admin maintenance (reset revenue, delete all orders, reset usage history) is disabled by default. Enable `APP_DESTRUCTIVE_MAINTENANCE_ENABLED=true` only on an isolated disposable database, never production.
 
 Checkout now accepts an optional UUID `requestId`; the POS sends a stable key when retrying the same checkout. Before deploying with schema validation or a manually managed schema, apply the nullable `orders.request_id` column and unique constraint on `(cashier_id, request_id)` described in [checkout schema notes](documentation/CHECKOUT_IDEMPOTENCY.md).

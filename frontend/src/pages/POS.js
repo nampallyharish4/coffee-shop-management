@@ -94,6 +94,11 @@ const POS = () => {
   };
 
   const clearCart = () => {
+    if (checkoutInFlight.current) return;
+    if (checkoutAttempt.current) {
+      if (!window.confirm('A previous checkout may have succeeded. Check order history first. Abandon this checkout attempt and clear the cart?')) return;
+      checkoutAttempt.current = null;
+    }
     if (cart.length === 0) return;
     setCart([]);
     setDiscountPercent('');
@@ -157,7 +162,7 @@ const POS = () => {
     } catch (error) {
       const status = error.response?.status;
       // An explicit validation rejection is safe to correct; a lost response or server error is ambiguous.
-      if (status === 400 || status === 422) checkoutAttempt.current = null;
+      if (status === 400 || status === 422 || status === 403 || status === 404) checkoutAttempt.current = null;
       setMessage({ type: 'error', text: error.response?.data?.message || 'Failed to create order. Please try again.' });
     } finally {
       checkoutInFlight.current = false;

@@ -70,8 +70,11 @@ public class OrderService {
         String requestId = dto.getRequestId() == null ? null
                 : java.util.UUID.fromString(dto.getRequestId()).toString();
         // Serialize requests from the same cashier across application instances.
-        User cashier = (requestId == null ? userRepository.findById(cashierId)
-                : userRepository.findByIdForCheckout(cashierId))
+        if (requestId != null) {
+            userRepository.lockCashierForCheckout(cashierId)
+                    .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        }
+        User cashier = userRepository.findById(cashierId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         if (requestId != null) {
             var existing = orderRepository.findByCashierIdAndRequestId(cashierId, requestId);

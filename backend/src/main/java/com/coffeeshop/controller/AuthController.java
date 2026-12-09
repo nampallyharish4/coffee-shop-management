@@ -24,21 +24,28 @@ public class AuthController {
     @Autowired
     private AuthService authService;
 
+    @Autowired
+    private com.coffeeshop.security.LoginRateLimiter loginRateLimiter;
+
     @PostMapping("/login")
     @Operation(summary = "User login", description = "Authenticate user and return JWT token")
-    public ResponseEntity<ApiResponse> login(@Valid @RequestBody LoginRequest loginRequest) {
+    public ResponseEntity<ApiResponse> login(@Valid @RequestBody LoginRequest loginRequest, jakarta.servlet.http.HttpServletRequest request) {
+        if (!loginRateLimiter.tryAcquire(request.getRemoteAddr(), loginRequest.getEmail())) {
+            return ResponseEntity.status(429).header("Retry-After", "60")
+                    .body(new ApiResponse(false, "Too many login attempts. Try again in one minute."));
+        }
         try {
             JwtResponse jwtResponse = authService.authenticateUser(loginRequest);
             return ResponseEntity.ok(new ApiResponse(true, "Login successful", jwtResponse));
-        } catch (BadCredentialsException e) {
+        } catch (org.springframework.security.core.AuthenticationException e) {
             // Generic message to prevent user enumeration
             return ResponseEntity.status(401)
                     .body(new ApiResponse(false, "Invalid credentials"));
         } catch (Exception e) {
             // Log the actual error but return generic message to user
-            logger.error("Authentication error: {}", e.getMessage());
-            return ResponseEntity.status(401)
-                    .body(new ApiResponse(false, "Authentication failed"));
+            logger.error("Authentication service failed", e);
+            return ResponseEntity.status(500)
+                    .body(new ApiResponse(false, "Authentication service unavailable"));
         }
     }
 }

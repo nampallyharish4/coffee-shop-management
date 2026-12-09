@@ -8,9 +8,9 @@ import java.util.Optional;
 
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
-    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
-    @org.springframework.data.jpa.repository.Query("SELECT u FROM User u WHERE u.id = :id")
-    Optional<User> findByIdForCheckout(@org.springframework.data.repository.query.Param("id") long id);
+    // Lock only the user row, without eager role joins (PostgreSQL/MySQL).
+    @org.springframework.data.jpa.repository.Query(value = "SELECT id FROM users WHERE id = :id FOR UPDATE", nativeQuery = true)
+    Optional<Long> lockCashierForCheckout(@org.springframework.data.repository.query.Param("id") long id);
 
     Optional<User> findByEmail(String email);
     boolean existsByEmail(String email);
