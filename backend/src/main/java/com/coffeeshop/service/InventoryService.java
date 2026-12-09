@@ -59,7 +59,7 @@ public class InventoryService {
 
     @Transactional
     public InventoryItemDTO updateInventoryItem(long id, InventoryItemDTO dto) {
-        InventoryItem item = inventoryItemRepository.findById(id)
+        InventoryItem item = inventoryItemRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Inventory item not found"));
         updateInventoryItemFromDTO(item, dto);
         InventoryItem saved = Objects.requireNonNull(inventoryItemRepository.save(item));
@@ -68,7 +68,7 @@ public class InventoryService {
 
     @Transactional
     public InventoryItemDTO addStock(long id, InventoryItemDTO dto) {
-        InventoryItem item = inventoryItemRepository.findById(id)
+        InventoryItem item = inventoryItemRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Inventory item not found"));
         item.setCurrentStock(item.getCurrentStock().add(dto.getCurrentStock()));
         InventoryItem saved = Objects.requireNonNull(inventoryItemRepository.save(item));
@@ -106,7 +106,9 @@ public class InventoryService {
 
     @Transactional
     public void resetUsageHistory() {
-        inventoryUsageRepository.deleteAll();
+        inventoryUsageRepository.deleteByOrderStatuses(List.of(
+                com.coffeeshop.entity.Order.OrderStatus.COMPLETED,
+                com.coffeeshop.entity.Order.OrderStatus.CANCELLED));
     }
 
     private InventoryItemDTO convertToDTO(InventoryItem item) {

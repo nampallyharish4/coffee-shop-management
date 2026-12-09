@@ -46,7 +46,7 @@ class InventoryServiceTest {
 
     @Test
     void addStockIncreasesCurrentStockAndReturnsUpdatedDto() {
-        when(inventoryItemRepository.findById(7L)).thenReturn(Optional.of(item));
+        when(inventoryItemRepository.findByIdForUpdate(7L)).thenReturn(Optional.of(item));
         when(inventoryItemRepository.save(any(InventoryItem.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -63,7 +63,7 @@ class InventoryServiceTest {
 
     @Test
     void addStockThrowsWhenInventoryItemDoesNotExist() {
-        when(inventoryItemRepository.findById(404L)).thenReturn(Optional.empty());
+        when(inventoryItemRepository.findByIdForUpdate(404L)).thenReturn(Optional.empty());
 
         InventoryItemDTO request = new InventoryItemDTO();
         request.setCurrentStock(BigDecimal.ONE);

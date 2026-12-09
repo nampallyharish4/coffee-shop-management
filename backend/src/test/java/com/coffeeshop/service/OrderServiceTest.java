@@ -61,7 +61,7 @@ class OrderServiceTest {
 
     @Test
     void updateOrderStatusPersistsNewStatus() {
-        when(orderRepository.findById(42L)).thenReturn(Optional.of(order));
+        when(orderRepository.findByIdForUpdate(42L)).thenReturn(Optional.of(order));
         when(orderRepository.save(any(Order.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         OrderDTO result = orderService.updateOrderStatus(42L, "IN_PREPARATION");
@@ -72,7 +72,8 @@ class OrderServiceTest {
 
     @Test
     void completingOrderSetsCompletionTimestamp() {
-        when(orderRepository.findById(42L)).thenReturn(Optional.of(order));
+        order.setStatus(Order.OrderStatus.READY);
+        when(orderRepository.findByIdForUpdate(42L)).thenReturn(Optional.of(order));
         when(orderRepository.save(any(Order.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         OrderDTO result = orderService.updateOrderStatus(42L, "COMPLETED");
@@ -85,7 +86,7 @@ class OrderServiceTest {
 
     @Test
     void updateOrderStatusThrowsWhenOrderDoesNotExist() {
-        when(orderRepository.findById(404L)).thenReturn(Optional.empty());
+        when(orderRepository.findByIdForUpdate(404L)).thenReturn(Optional.empty());
 
         assertThrows(ResourceNotFoundException.class,
                 () -> orderService.updateOrderStatus(404L, "READY"));
@@ -95,7 +96,7 @@ class OrderServiceTest {
 
     @Test
     void updateOrderStatusRejectsUnknownStatus() {
-        when(orderRepository.findById(42L)).thenReturn(Optional.of(order));
+        when(orderRepository.findByIdForUpdate(42L)).thenReturn(Optional.of(order));
 
         assertThrows(IllegalArgumentException.class,
                 () -> orderService.updateOrderStatus(42L, "IN_TRANSIT"));
@@ -104,8 +105,25 @@ class OrderServiceTest {
     }
 
     @Test
+    void cannotBypassCancellationWorkflow() {
+        when(orderRepository.findByIdForUpdate(42L)).thenReturn(Optional.of(order));
+        assertThrows(IllegalStateException.class,
+                () -> orderService.updateOrderStatus(42L, "CANCELLED"));
+        verify(orderRepository, never()).save(any(Order.class));
+    }
+
+    @Test
+    void cannotReopenCompletedOrder() {
+        order.setStatus(Order.OrderStatus.COMPLETED);
+        when(orderRepository.findByIdForUpdate(42L)).thenReturn(Optional.of(order));
+        assertThrows(IllegalStateException.class,
+                () -> orderService.updateOrderStatus(42L, "CREATED"));
+        verify(orderRepository, never()).save(any(Order.class));
+    }
+
+    @Test
     void cancelOrderPersistsCancellationReasonAndStatus() {
-        when(orderRepository.findById(42L)).thenReturn(Optional.of(order));
+        when(orderRepository.findByIdForUpdate(42L)).thenReturn(Optional.of(order));
         when(orderRepository.save(any(Order.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         OrderDTO result = orderService.cancelOrder(42L, "Customer requested cancellation");
@@ -118,7 +136,7 @@ class OrderServiceTest {
     @Test
     void cancelOrderRejectsAlreadyCancelledOrder() {
         order.setStatus(Order.OrderStatus.CANCELLED);
-        when(orderRepository.findById(42L)).thenReturn(Optional.of(order));
+        when(orderRepository.findByIdForUpdate(42L)).thenReturn(Optional.of(order));
 
         assertThrows(IllegalStateException.class,
                 () -> orderService.cancelOrder(42L, "Duplicate request"));
@@ -129,7 +147,7 @@ class OrderServiceTest {
     @Test
     void cancelOrderRejectsReadyOrder() {
         order.setStatus(Order.OrderStatus.READY);
-        when(orderRepository.findById(42L)).thenReturn(Optional.of(order));
+        when(orderRepository.findByIdForUpdate(42L)).thenReturn(Optional.of(order));
 
         assertThrows(IllegalStateException.class,
                 () -> orderService.cancelOrder(42L, "Too late"));
@@ -140,7 +158,7 @@ class OrderServiceTest {
     @Test
     void cancelOrderRejectsCompletedOrder() {
         order.setStatus(Order.OrderStatus.COMPLETED);
-        when(orderRepository.findById(42L)).thenReturn(Optional.of(order));
+        when(orderRepository.findByIdForUpdate(42L)).thenReturn(Optional.of(order));
 
         assertThrows(IllegalStateException.class,
                 () -> orderService.cancelOrder(42L, "Too late"));
@@ -150,7 +168,7 @@ class OrderServiceTest {
 
     @Test
     void cancelOrderThrowsWhenOrderDoesNotExist() {
-        when(orderRepository.findById(404L)).thenReturn(Optional.empty());
+        when(orderRepository.findByIdForUpdate(404L)).thenReturn(Optional.empty());
 
         assertThrows(ResourceNotFoundException.class,
                 () -> orderService.cancelOrder(404L, "Unknown order"));

@@ -14,6 +14,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -79,6 +81,12 @@ public class OrderService {
             MenuItem menuItem = menuItemRepository.findById(menuItemId)
                     .orElseThrow(() -> new ResourceNotFoundException("Menu item not found"));
 
+            if (!Boolean.TRUE.equals(menuItem.getActive())) {
+                throw new IllegalArgumentException("Menu item is inactive");
+            }
+            if (itemDTO.getQuantity() == null || itemDTO.getQuantity() <= 0) {
+                throw new IllegalArgumentException("Quantity must be positive");
+            }
             OrderItem orderItem = new OrderItem();
             orderItem.setOrder(order);
             orderItem.setMenuItem(menuItem);
@@ -92,6 +100,9 @@ public class OrderService {
 
         order.setSubtotal(subtotal);
         order.setDiscount(dto.getDiscount() != null ? dto.getDiscount() : BigDecimal.ZERO);
+        if (order.getDiscount().signum() < 0 || order.getDiscount().compareTo(subtotal) > 0) {
+            throw new IllegalArgumentException("Discount must be between zero and subtotal");
+        }
         order.setCouponCode(dto.getCouponCode());
         
         BigDecimal taxableAmount = subtotal.subtract(order.getDiscount());
@@ -99,14 +110,9 @@ public class OrderService {
         
         BigDecimal rawTotal = taxableAmount.add(order.getTax());
         
-        if (dto.getRoundOff() != null) {
-            order.setRoundOff(dto.getRoundOff());
-            order.setTotal(rawTotal.add(dto.getRoundOff()));
-        } else {
-            BigDecimal roundedTotal = rawTotal.setScale(0, RoundingMode.HALF_UP).setScale(2);
-            order.setRoundOff(roundedTotal.subtract(rawTotal));
-            order.setTotal(roundedTotal);
-        }
+        BigDecimal roundedTotal = rawTotal.setScale(0, RoundingMode.HALF_UP).setScale(2);
+        order.setRoundOff(roundedTotal.subtract(rawTotal));
+        order.setTotal(roundedTotal);
 
         if (dto.getPayment() != null) {
             Payment payment = new Payment();
@@ -117,8 +123,6 @@ public class OrderService {
             order.setPayment(payment);
         }
 
-        validateStock(order);
-
         Order savedOrder = Objects.requireNonNull(orderRepository.save(order));
         deductInventory(savedOrder);
         
@@ -127,10 +131,23 @@ public class OrderService {
 
     @Transactional
     public OrderDTO updateOrderStatus(long id, String status) {
-        Order order = orderRepository.findById(id)
+        Order order = orderRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
 
         Order.OrderStatus newStatus = Order.OrderStatus.valueOf(status);
+        Order.OrderStatus current = order.getStatus();
+        if (current == newStatus) {
+            return convertToDTO(order);
+        }
+        boolean allowed = switch (current) {
+            case CREATED -> newStatus == Order.OrderStatus.IN_PREPARATION;
+            case IN_PREPARATION -> newStatus == Order.OrderStatus.READY;
+            case READY -> newStatus == Order.OrderStatus.COMPLETED;
+            default -> false;
+        };
+        if (!allowed) {
+            throw new IllegalStateException("Invalid order status transition");
+        }
         order.setStatus(newStatus);
 
         if (newStatus == Order.OrderStatus.COMPLETED) {
@@ -143,7 +160,7 @@ public class OrderService {
 
     @Transactional
     public OrderDTO cancelOrder(long id, String reason) {
-        Order order = orderRepository.findById(id)
+        Order order = orderRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
 
         if (order.getStatus() == Order.OrderStatus.CANCELLED) {
@@ -188,64 +205,50 @@ public class OrderService {
         orderRepository.deleteAll();
     }
 
-    private void validateStock(Order order) {
+    private void deductInventory(Order order) {
+        Map<Long, BigDecimal> required = new TreeMap<>();
+        Map<Long, InventoryItem> items = new TreeMap<>();
         for (OrderItem orderItem : order.getItems()) {
             MenuItem menuItem = menuItemRepository.findByIdWithIngredients(orderItem.getMenuItem().getId());
-            
-            if (menuItem.getIngredients() != null) {
-                for (MenuIngredient ingredient : menuItem.getIngredients()) {
-                    InventoryItem inventoryItem = ingredient.getInventoryItem();
-                    BigDecimal totalRequired = ingredient.getQuantityRequired()
-                            .multiply(new BigDecimal(orderItem.getQuantity()));
-                    
-                    if (inventoryItem.getCurrentStock().compareTo(totalRequired) < 0) {
-                        throw new IllegalStateException("Insufficient stock for ingredient: " + inventoryItem.getName());
-                    }
+            for (MenuIngredient ingredient : menuItem.getIngredients()) {
+                InventoryItem item = ingredient.getInventoryItem();
+                BigDecimal quantity = ingredient.getQuantityRequired()
+                        .multiply(BigDecimal.valueOf(orderItem.getQuantity()));
+                if (quantity.signum() <= 0) {
+                    throw new IllegalStateException("Invalid recipe quantity");
                 }
+                required.merge(item.getId(), quantity, BigDecimal::add);
+                items.put(item.getId(), item);
             }
         }
-    }
 
-    private void deductInventory(Order order) {
-        for (OrderItem orderItem : order.getItems()) {
-            MenuItem menuItem = menuItemRepository.findByIdWithIngredients(orderItem.getMenuItem().getId());
-            
-            if (menuItem.getIngredients() != null) {
-                for (MenuIngredient ingredient : menuItem.getIngredients()) {
-                    InventoryItem inventoryItem = ingredient.getInventoryItem();
-                    BigDecimal totalRequired = ingredient.getQuantityRequired()
-                            .multiply(new BigDecimal(orderItem.getQuantity()));
-                    
-                    inventoryItem.setCurrentStock(inventoryItem.getCurrentStock().subtract(totalRequired));
-                    inventoryItemRepository.save(inventoryItem);
-
-                    InventoryUsage usage = new InventoryUsage();
-                    usage.setOrder(order);
-                    usage.setInventoryItem(inventoryItem);
-                    usage.setQuantityUsed(totalRequired);
-                    
-                    BigDecimal unitPrice = inventoryItem.getUnitPrice() != null ? inventoryItem.getUnitPrice() : BigDecimal.ZERO;
-                    usage.setTotalCost(totalRequired.multiply(unitPrice));
-                    
-                    inventoryUsageRepository.save(usage);
-                }
+        // Conditional database updates prevent overselling even under concurrent checkout.
+        // Sorted IDs give concurrent transactions a consistent lock acquisition order.
+        for (Map.Entry<Long, BigDecimal> entry : required.entrySet()) {
+            InventoryItem item = items.get(entry.getKey());
+            BigDecimal quantity = entry.getValue();
+            if (inventoryItemRepository.deductStock(item.getId(), quantity, LocalDateTime.now()) != 1) {
+                throw new IllegalStateException("Insufficient stock for ingredient: " + item.getName());
             }
+            InventoryUsage usage = new InventoryUsage();
+            usage.setOrder(order);
+            usage.setInventoryItem(item);
+            usage.setQuantityUsed(quantity);
+            BigDecimal unitPrice = item.getUnitPrice() != null ? item.getUnitPrice() : BigDecimal.ZERO;
+            usage.setTotalCost(quantity.multiply(unitPrice));
+            inventoryUsageRepository.save(usage);
         }
     }
 
     private void restoreInventory(Order order) {
-        for (OrderItem orderItem : order.getItems()) {
-            MenuItem menuItem = menuItemRepository.findByIdWithIngredients(orderItem.getMenuItem().getId());
-            
-            if (menuItem.getIngredients() != null) {
-                for (MenuIngredient ingredient : menuItem.getIngredients()) {
-                    InventoryItem inventoryItem = ingredient.getInventoryItem();
-                    BigDecimal totalRestored = ingredient.getQuantityRequired()
-                            .multiply(new BigDecimal(orderItem.getQuantity()));
-                    
-                    inventoryItem.setCurrentStock(inventoryItem.getCurrentStock().add(totalRestored));
-                    inventoryItemRepository.save(inventoryItem);
-                }
+        // Restore the original recorded quantities, not today's potentially edited recipe.
+        Map<Long, BigDecimal> restored = new TreeMap<>();
+        for (InventoryUsage usage : inventoryUsageRepository.findByOrderId(order.getId())) {
+            restored.merge(usage.getInventoryItem().getId(), usage.getQuantityUsed(), BigDecimal::add);
+        }
+        for (Map.Entry<Long, BigDecimal> entry : restored.entrySet()) {
+            if (inventoryItemRepository.restoreStock(entry.getKey(), entry.getValue(), LocalDateTime.now()) != 1) {
+                throw new IllegalStateException("Unable to restore inventory");
             }
         }
     }

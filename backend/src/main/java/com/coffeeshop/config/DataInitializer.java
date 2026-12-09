@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.Set;
 
 @Component
-@ConditionalOnProperty(name = "app.data-seed.enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(name = "app.data-seed.enabled", havingValue = "true", matchIfMissing = false)
 public class DataInitializer implements CommandLineRunner {
     @Autowired
     private UserRepository userRepository;
