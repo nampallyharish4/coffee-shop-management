@@ -108,7 +108,9 @@ CI provisions a disposable PostgreSQL 16 instance and runs concurrent checkout, 
 
 Health probes: `/actuator/health`, `/actuator/health/liveness`, and `/actuator/health/readiness` expose status only. Readiness checks database connectivity. Other Actuator endpoints are denied. Render uses the readiness endpoint. Micrometer collects internal metrics; no external metrics collector or alerting service is configured yet.
 
-Dependabot is configured for Maven, npm and GitHub Actions updates. Dependency review checks newly introduced vulnerable dependencies on PRs; it does not certify that all existing dependencies are safe.
+Dependabot is configured for Maven, npm and GitHub Actions updates. OSV-Scanner checks Maven and npm dependencies on pull requests, main pushes and weekly runs, independently of GitHub's dependency graph. Findings require triage; a clean scan is not a security certification.
+
+The production Docker image builds the current Vite frontend from its lockfile and packages it into the Spring Boot JAR. Build from the repository root using `docker build -f backend/Dockerfile .`. CI verifies the packaged frontend assets. See [architecture and deployment](documentation/ARCHITECTURE.md).
 
 ## 📈 Engineering Metrics
 
