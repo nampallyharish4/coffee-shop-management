@@ -7,6 +7,7 @@ import com.coffeeshop.repository.InventoryItemRepository;
 import com.coffeeshop.repository.InventoryUsageRepository;
 import com.coffeeshop.dto.InventoryUsageDTO;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Sort;
@@ -58,6 +59,7 @@ public class InventoryService {
     }
 
     @Transactional
+    @CacheEvict(cacheNames = "menuItems", allEntries = true)
     public InventoryItemDTO updateInventoryItem(long id, InventoryItemDTO dto) {
         InventoryItem item = inventoryItemRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Inventory item not found"));
