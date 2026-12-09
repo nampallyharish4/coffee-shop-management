@@ -10,6 +10,8 @@ import com.coffeeshop.repository.CategoryRepository;
 import com.coffeeshop.repository.InventoryItemRepository;
 import com.coffeeshop.repository.MenuItemRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +23,8 @@ import java.math.BigDecimal;
 @Service
 @SuppressWarnings("null")
 public class MenuService {
+    private static final String MENU_ITEMS_CACHE = "menuItems";
+
     @Autowired
     private MenuItemRepository menuItemRepository;
 
@@ -31,6 +35,7 @@ public class MenuService {
     private InventoryItemRepository inventoryItemRepository;
 
     @Transactional(readOnly = true)
+    @Cacheable(cacheNames = MENU_ITEMS_CACHE, key = "'all'")
     public List<MenuItemDTO> getAllMenuItems() {
         return menuItemRepository.findAllWithDetails().stream()
                 .map(this::convertToDTO)
@@ -38,6 +43,7 @@ public class MenuService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(cacheNames = MENU_ITEMS_CACHE, key = "'active'")
     public List<MenuItemDTO> getActiveMenuItems() {
         return menuItemRepository.findWithDetailsByActiveTrue().stream()
                 .map(this::convertToDTO)
@@ -45,6 +51,7 @@ public class MenuService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(cacheNames = MENU_ITEMS_CACHE, key = "'item:' + #p0")
     public MenuItemDTO getMenuItemById(long id) {
         return menuItemRepository.findWithDetailsById(id)
                 .map(this::convertToDTO)
@@ -52,6 +59,7 @@ public class MenuService {
     }
 
     @Transactional
+    @CacheEvict(cacheNames = MENU_ITEMS_CACHE, allEntries = true)
     public MenuItemDTO createMenuItem(MenuItemDTO dto) {
         MenuItem menuItem = new MenuItem();
         updateMenuItemFromDTO(menuItem, dto);
@@ -60,6 +68,7 @@ public class MenuService {
     }
 
     @Transactional
+    @CacheEvict(cacheNames = MENU_ITEMS_CACHE, allEntries = true)
     public MenuItemDTO updateMenuItem(long id, MenuItemDTO dto) {
         MenuItem menuItem = menuItemRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Menu item not found"));
@@ -68,6 +77,7 @@ public class MenuService {
         return convertToDTO(saved);
     }
 
+    @CacheEvict(cacheNames = MENU_ITEMS_CACHE, allEntries = true)
     public void deleteMenuItem(long id) {
         if (!menuItemRepository.existsById(id)) {
             throw new ResourceNotFoundException("Menu item not found");
