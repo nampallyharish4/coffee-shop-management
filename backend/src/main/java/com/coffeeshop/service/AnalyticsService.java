@@ -5,6 +5,7 @@ import com.coffeeshop.repository.InventoryUsageRepository;
 import com.coffeeshop.repository.OrderItemRepository;
 import com.coffeeshop.repository.OrderRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -29,16 +30,10 @@ public class AnalyticsService {
 
     public Map<String, Object> getSalesSummary(String range) {
         LocalDateTime[] dateRange = getDateRange(range);
-        List<Order> orders = orderRepository.findByDateRange(dateRange[0], dateRange[1]);
-
-        BigDecimal totalRevenue = orders.stream()
-                .filter(o -> o.getStatus() == Order.OrderStatus.COMPLETED)
-                .map(Order::getTotal)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        long orderCount = orders.stream()
-                .filter(o -> o.getStatus() == Order.OrderStatus.COMPLETED)
-                .count();
+        Object[] totals = orderRepository.findSalesSummary(
+                dateRange[0], dateRange[1], Order.OrderStatus.COMPLETED);
+        BigDecimal totalRevenue = totals[0] == null ? BigDecimal.ZERO : (BigDecimal) totals[0];
+        long orderCount = ((Number) totals[1]).longValue();
 
         Map<String, Object> summary = new HashMap<>();
         summary.put("totalRevenue", totalRevenue);
@@ -53,10 +48,10 @@ public class AnalyticsService {
 
     public List<Map<String, Object>> getTopSellingItems(String range) {
         LocalDateTime[] dateRange = getDateRange(range);
-        List<Object[]> results = orderItemRepository.findTopSellingItems(dateRange[0], dateRange[1]);
+        List<Object[]> results = orderItemRepository.findTopSellingItems(
+                dateRange[0], dateRange[1], PageRequest.of(0, 10));
 
         return results.stream()
-                .limit(10)
                 .map(result -> {
                     Map<String, Object> item = new HashMap<>();
                     item.put("itemName", result[0]);
@@ -82,27 +77,16 @@ public class AnalyticsService {
 
     public List<Map<String, Object>> getStaffPerformance(String range) {
         LocalDateTime[] dateRange = getDateRange(range);
-        List<Order> orders = orderRepository.findByDateRange(dateRange[0], dateRange[1]);
-
-        Map<Long, Map<String, Object>> staffStats = new HashMap<>();
-
-        for (Order order : orders) {
-            Long cashierId = order.getCashier().getId();
-            staffStats.putIfAbsent(cashierId, new HashMap<>());
-            Map<String, Object> stats = staffStats.get(cashierId);
-            
-            stats.put("userId", cashierId);
-            stats.put("userName", order.getCashier().getName());
-            stats.putIfAbsent("orderCount", 0L);
-            stats.putIfAbsent("totalRevenue", BigDecimal.ZERO);
-            if (order.getStatus() == Order.OrderStatus.COMPLETED) {
-                stats.put("orderCount", ((Long) stats.get("orderCount")) + 1);
-                BigDecimal revenue = (BigDecimal) stats.get("totalRevenue");
-                stats.put("totalRevenue", revenue.add(order.getTotal()));
-            }
-        }
-
-        return staffStats.values().stream()
+        return orderRepository.findStaffPerformanceByDateRange(
+                        dateRange[0], dateRange[1], Order.OrderStatus.COMPLETED).stream()
+                .map(result -> {
+                    Map<String, Object> stats = new HashMap<>();
+                    stats.put("userId", result[0]);
+                    stats.put("userName", result[1]);
+                    stats.put("orderCount", ((Number) result[2]).longValue());
+                    stats.put("totalRevenue", result[3] == null ? BigDecimal.ZERO : result[3]);
+                    return stats;
+                })
                 .collect(Collectors.toList());
     }
 
