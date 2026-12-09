@@ -89,6 +89,8 @@ For Render, use the Supabase **Session pooler** connection details because Rende
 `jdbc:postgresql://<session-pooler-host>:5432/postgres?sslmode=require&currentSchema=public`
 The shared pooler username must include the project reference, for example `postgres.grfawpgkwqysasfhukni`; keep the database password in `SPRING_DATASOURCE_PASSWORD`. The Render Blueprint prompts for the pooler URL rather than storing it in the repository.
 
+The Render Docker build also packages the production frontend into the backend image. Open the backend service URL to use the app; the frontend calls `/api` on the same origin.
+
 ### CI/CD
 GitHub Actions runs the backend Maven verification and frontend production build on pushes and pull requests targeting `main`. The Render Blueprint is configured to deploy after the linked branch's CI checks pass. Ensure the Render service is linked to this repository and its Blueprint has been synced for the deploy trigger to take effect.
 

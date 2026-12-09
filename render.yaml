@@ -3,7 +3,7 @@ services:
     name: coffee-shop-backend
     runtime: docker
     dockerfilePath: ./backend/Dockerfile
-    dockerContext: ./backend
+    dockerContext: .
     plan: free
     autoDeployTrigger: checksPass
     envVars:
