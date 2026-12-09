@@ -171,7 +171,13 @@ source setup-mysql.sql;
 
 For deployment, the backend connects to Supabase PostgreSQL using `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD`. Configure these as secret environment variables in Render; see [the MySQL-to-Supabase migration and deployment guide](documentation/MYSQL_TO_SUPABASE_MIGRATION.md). The frontend continues to call the Spring Boot API and does not connect directly to the database.
 
-### 3. Quick Launch (Recommended)
+### 3. Required security configuration
+
+Set `JWT_SECRET` to a unique random secret of at least 32 characters in the backend environment before launching. For example, use `openssl rand -hex 32` to generate one; do not commit the generated value. Rotate any existing installation that used the former built-in fallback.
+
+Demo data seeding is disabled by default. Set `APP_DATA_SEED_ENABLED=true` only for an isolated local demo database; never enable it for a production database. Existing demo accounts are not removed automatically. Disable them or rotate their passwords before exposing an installation to the internet.
+
+### 4. Quick Launch (Recommended)
 Simply run the root-level batch script:
 ```bash
 start_app.bat
@@ -188,15 +194,15 @@ The system uses role-based access control (RBAC). For details on default users a
 
 ## 🛡️ Security
 
-This system implements enterprise-grade security measures to protect your data and operations:
+The application implements the following security controls; this list is not a certification or a substitute for a security audit:
 
 - **Authentication**: JWT-based secure token authentication
 - **Authorization**: Role-based access control (RBAC) with four distinct roles
 - **Password Security**: BCrypt hashing with 12 rounds
-- **Input Validation**: Comprehensive validation on all user inputs
-- **Security Headers**: CSP, X-Frame-Options, XSS Protection
+- **Input Validation**: Bean validation and server-side checkout checks
+- **Security Headers**: X-Frame-Options and content-type protection
 - **CORS Protection**: Configurable origin restrictions
-- **Dependency Security**: All dependencies checked and updated for known vulnerabilities
+- **Dependency Security**: Review dependencies regularly for known vulnerabilities
 
 **Important**: Before deploying to production, please review the [Security Configuration Guide](./SECURITY.md) for proper setup of environment variables and security best practices.
 

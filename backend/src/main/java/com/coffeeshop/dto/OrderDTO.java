@@ -2,6 +2,8 @@ package com.coffeeshop.dto;
 
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.Valid;
 import lombok.Data;
 
@@ -16,6 +18,7 @@ public class OrderDTO {
     private String cashierName;
     private String status;
     private BigDecimal subtotal;
+    @PositiveOrZero(message = "Discount cannot be negative")
     private BigDecimal discount;
     private BigDecimal tax;
     private BigDecimal total;
@@ -27,7 +30,7 @@ public class OrderDTO {
     
     @NotEmpty(message = "Order must have at least one item")
     @Valid
-    private List<OrderItemDTO> items;
+    private List<@NotNull OrderItemDTO> items;
     
     @Valid
     private PaymentDTO payment;
@@ -41,6 +44,7 @@ public class OrderDTO {
         private BigDecimal price;
         
         @NotNull(message = "Quantity is required")
+        @Positive(message = "Quantity must be positive")
         private Integer quantity;
         
         private BigDecimal subtotal;

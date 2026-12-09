@@ -132,6 +132,44 @@ class MenuServiceTest {
     }
 
     @Test
+    void updateMenuItemRejectsUnknownIngredientIdInsteadOfCreatingReplacement() {
+        MenuItemDTO request = dto();
+        MenuItemDTO.IngredientDTO ingredient = new MenuItemDTO.IngredientDTO();
+        ingredient.setInventoryItemId(99L);
+        ingredient.setInventoryItemName("Milk");
+        ingredient.setQuantityRequired(BigDecimal.ONE);
+        request.setIngredients(List.of(ingredient));
+        when(menuItemRepository.findById(8L)).thenReturn(Optional.of(menuItem()));
+        when(categoryRepository.findById(3L)).thenReturn(Optional.of(category()));
+        when(inventoryItemRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class, () -> menuService.updateMenuItem(8L, request));
+        verify(inventoryItemRepository, never()).save(any(InventoryItem.class));
+    }
+
+    @Test
+    void updateMenuItemSupportsNewIngredientByName() {
+        MenuItemDTO request = dto();
+        MenuItemDTO.IngredientDTO ingredient = new MenuItemDTO.IngredientDTO();
+        ingredient.setInventoryItemName("Milk");
+        ingredient.setQuantityRequired(BigDecimal.ONE);
+        request.setIngredients(List.of(ingredient));
+        when(menuItemRepository.findById(8L)).thenReturn(Optional.of(menuItem()));
+        when(categoryRepository.findById(3L)).thenReturn(Optional.of(category()));
+        when(inventoryItemRepository.findByName("Milk")).thenReturn(Optional.empty());
+        when(inventoryItemRepository.save(any(InventoryItem.class))).thenAnswer(invocation -> {
+            InventoryItem item = invocation.getArgument(0);
+            item.setId(12L);
+            return item;
+        });
+        when(menuItemRepository.save(any(MenuItem.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        MenuItemDTO result = menuService.updateMenuItem(8L, request);
+        assertEquals(12L, result.getIngredients().get(0).getInventoryItemId());
+        assertEquals("Milk", result.getIngredients().get(0).getInventoryItemName());
+    }
+
+    @Test
     void deleteMenuItemDeletesExistingItem() {
         when(menuItemRepository.existsById(8L)).thenReturn(true);
 

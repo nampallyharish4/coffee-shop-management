@@ -91,6 +91,14 @@ class UserServiceTest {
     }
 
     @Test
+    void createUserRejectsMissingPassword() {
+        UserDTO request = request();
+        request.setPassword(null);
+        assertThrows(IllegalArgumentException.class, () -> userService.createUser(request));
+        verifyNoInteractions(userRepository, passwordEncoder);
+    }
+
+    @Test
     void createUserRejectsDuplicateEmailBeforeEncodingOrSaving() {
         when(userRepository.existsByEmail("alex@example.com")).thenReturn(true);
 

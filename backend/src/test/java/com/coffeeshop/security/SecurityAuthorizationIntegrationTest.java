@@ -119,6 +119,36 @@ class SecurityAuthorizationIntegrationTest {
         verify(orderService).resetRevenue();
     }
 
+    @Test
+    void disabledAccountCannotReuseValidToken() throws Exception {
+        authenticateAs("cashier@example.com", "ROLE_CASHIER");
+        when(userDetailsService.loadUserByUsername("cashier@example.com"))
+                .thenReturn(new UserDetailsImpl(7L, "Disabled", "cashier@example.com",
+                        "encoded-password", false, List.of(new SimpleGrantedAuthority("ROLE_CASHIER"))));
+
+        mockMvc.perform(get("/api/orders").header("Authorization", "Bearer valid-cashier-token"))
+                .andExpect(status().isUnauthorized());
+        verifyNoInteractions(orderService);
+    }
+
+    @Test
+    void baristaCannotCreateOrders() throws Exception {
+        authenticateAs("barista@example.com", "ROLE_BARISTA");
+        mockMvc.perform(post("/api/orders").header("Authorization", "Bearer valid-barista-token")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"items\":[{\"menuItemId\":1,\"quantity\":1}]}"))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(orderService);
+    }
+
+    @Test
+    void cashierCannotSubmitNegativeQuantity() throws Exception {
+        authenticateAs("cashier@example.com", "ROLE_CASHIER");
+        mockMvc.perform(post("/api/orders").header("Authorization", "Bearer valid-cashier-token")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"items\":[{\"menuItemId\":1,\"quantity\":-1}]}"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(orderService);
+    }
+
     private void authenticateAs(String email, String role) {
         String tokenRole = role.substring("ROLE_".length()).toLowerCase().replace("inventory_manager", "inventory");
         String token = "valid-" + tokenRole + "-token";

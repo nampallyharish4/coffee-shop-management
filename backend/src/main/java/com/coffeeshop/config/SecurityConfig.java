@@ -81,6 +81,8 @@ public class SecurityConfig {
                 .requestMatchers("/api/users/**").hasRole("ADMIN")
                 .requestMatchers("/api/menu/**").hasAnyRole("ADMIN", "CASHIER")
                 .requestMatchers("/api/orders/reset-revenue").hasRole("ADMIN")
+                .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/orders").hasAnyRole("ADMIN", "CASHIER")
+                .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/orders/*/cancel").hasAnyRole("ADMIN", "CASHIER")
                 .requestMatchers("/api/orders/**").hasAnyRole("ADMIN", "CASHIER", "BARISTA")
                 .requestMatchers("/api/inventory/**").hasAnyRole("ADMIN", "INVENTORY_MANAGER")
                 .requestMatchers("/api/analytics/**").hasRole("ADMIN")

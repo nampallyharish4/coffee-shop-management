@@ -1,5 +1,6 @@
 package com.coffeeshop.dto;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -33,13 +34,20 @@ public class MenuItemDTO {
     private String imageUrl;
     
     private Boolean active;
-    private List<IngredientDTO> ingredients;
+    @Valid
+    private List<@NotNull IngredientDTO> ingredients;
     
     @Data
     public static class IngredientDTO {
+        @Positive(message = "Inventory item ID must be positive")
         private Long inventoryItemId;
+        @Size(max = 100)
         private String inventoryItemName;
+        @NotNull(message = "Ingredient quantity is required")
+        @Positive(message = "Ingredient quantity must be positive")
+        @jakarta.validation.constraints.Digits(integer = 8, fraction = 2)
         private BigDecimal quantityRequired;
+        @Size(max = 20)
         private String unit;
     }
 }
