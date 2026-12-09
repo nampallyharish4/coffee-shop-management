@@ -14,7 +14,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "orders", indexes = {
+@Table(name = "orders", uniqueConstraints = {
+    @UniqueConstraint(name = "uk_orders_cashier_request", columnNames = {"cashier_id", "request_id"})
+}, indexes = {
     @Index(name = "idx_order_date", columnList = "createdAt"),
     @Index(name = "idx_status", columnList = "status"),
     @Index(name = "idx_cashier", columnList = "cashier_id")
@@ -50,6 +52,9 @@ public class Order {
 
     @Column(precision = 10, scale = 2)
     private BigDecimal roundOff = BigDecimal.ZERO;
+
+    @Column(name = "request_id", length = 36, updatable = false)
+    private String requestId;
 
     private String couponCode;
 

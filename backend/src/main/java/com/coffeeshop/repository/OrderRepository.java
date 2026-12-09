@@ -15,6 +15,8 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     @Query("SELECT o FROM Order o WHERE o.id = :id")
     java.util.Optional<Order> findByIdForUpdate(@Param("id") long id);
 
+    java.util.Optional<Order> findByCashierIdAndRequestId(Long cashierId, String requestId);
+
     List<Order> findByStatus(Order.OrderStatus status);
     
     @Query("SELECT o FROM Order o WHERE o.createdAt BETWEEN :start AND :end")

@@ -67,10 +67,26 @@ public class OrderService {
                 .getAuthentication().getPrincipal();
         
         Long cashierId = Objects.requireNonNull(userDetails.getId(), "User ID is required");
-        User cashier = userRepository.findById(cashierId)
+        String requestId = dto.getRequestId() == null ? null
+                : java.util.UUID.fromString(dto.getRequestId()).toString();
+        // Serialize requests from the same cashier across application instances.
+        User cashier = (requestId == null ? userRepository.findById(cashierId)
+                : userRepository.findByIdForCheckout(cashierId))
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        if (requestId != null) {
+            var existing = orderRepository.findByCashierIdAndRequestId(cashierId, requestId);
+            if (existing.isPresent()) {
+                Order original = existing.get();
+                if (!matchesCheckout(original, dto)) {
+                    throw new org.springframework.web.server.ResponseStatusException(
+                            org.springframework.http.HttpStatus.CONFLICT, "Checkout request ID already used for different order details");
+                }
+                return convertToDTO(original);
+            }
+        }
 
         Order order = new Order();
+        order.setRequestId(requestId);
         order.setCashier(cashier);
         order.setStatus(Order.OrderStatus.CREATED);
 
@@ -205,6 +221,27 @@ public class OrderService {
         orderRepository.deleteAll();
     }
 
+    private boolean matchesCheckout(Order order, OrderDTO request) {
+        Map<Long, Long> originalItems = new TreeMap<>();
+        Map<Long, Long> requestedItems = new TreeMap<>();
+        for (OrderItem item : order.getItems()) {
+            originalItems.merge(item.getMenuItem().getId(), (long) item.getQuantity(), Long::sum);
+        }
+        for (OrderDTO.OrderItemDTO item : request.getItems()) {
+            requestedItems.merge(item.getMenuItemId(), item.getQuantity().longValue(), Long::sum);
+        }
+        BigDecimal discount = request.getDiscount() == null ? BigDecimal.ZERO : request.getDiscount();
+        if (!originalItems.equals(requestedItems) || order.getDiscount().compareTo(discount) != 0
+                || !Objects.equals(order.getCouponCode(), request.getCouponCode())) {
+            return false;
+        }
+        if (order.getPayment() == null || request.getPayment() == null) {
+            return order.getPayment() == null && request.getPayment() == null;
+        }
+        return order.getPayment().getMethod().name().equals(request.getPayment().getMethod())
+                && Objects.equals(order.getPayment().getTransactionId(), request.getPayment().getTransactionId());
+    }
+
     private void deductInventory(Order order) {
         Map<Long, BigDecimal> required = new TreeMap<>();
         Map<Long, InventoryItem> items = new TreeMap<>();
@@ -256,6 +293,7 @@ public class OrderService {
     private OrderDTO convertToDTO(Order order) {
         OrderDTO dto = new OrderDTO();
         dto.setId(order.getId());
+        dto.setRequestId(order.getRequestId());
         dto.setCashierId(order.getCashier().getId());
         dto.setCashierName(order.getCashier().getName());
         dto.setStatus(order.getStatus().name());
