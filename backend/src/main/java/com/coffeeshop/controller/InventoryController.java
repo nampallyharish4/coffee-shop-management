@@ -24,6 +24,9 @@ public class InventoryController {
     @Autowired
     private InventoryService inventoryService;
 
+    @org.springframework.beans.factory.annotation.Value("${app.maintenance.destructive-enabled:false}")
+    private boolean destructiveMaintenanceEnabled;
+
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'INVENTORY_MANAGER')")
     @Operation(summary = "Get all inventory items")
@@ -99,6 +102,9 @@ public class InventoryController {
     @PreAuthorize("hasAnyRole('ADMIN')")
     @Operation(summary = "Reset inventory usage history")
     public ResponseEntity<ApiResponse> resetUsageHistory() {
+        if (!destructiveMaintenanceEnabled) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiResponse(false, "Destructive maintenance is disabled"));
+        }
         inventoryService.resetUsageHistory();
         return ResponseEntity.ok(new ApiResponse(true, "Inventory usage history reset successfully"));
     }

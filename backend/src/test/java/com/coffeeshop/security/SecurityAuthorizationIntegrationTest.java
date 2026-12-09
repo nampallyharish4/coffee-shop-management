@@ -100,7 +100,7 @@ class SecurityAuthorizationIntegrationTest {
     }
 
     @Test
-    void cashierCannotResetRevenueButAdminCan() throws Exception {
+    void revenueResetIsDisabledEvenForAdminByDefault() throws Exception {
         authenticateAs("cashier@example.com", "ROLE_CASHIER");
 
         mockMvc.perform(post("/api/orders/reset-revenue")
@@ -110,13 +110,21 @@ class SecurityAuthorizationIntegrationTest {
         verify(orderService, never()).resetRevenue();
 
         authenticateAs("admin@example.com", "ROLE_ADMIN");
-        when(orderService.resetRevenue()).thenReturn(2);
 
         mockMvc.perform(post("/api/orders/reset-revenue")
                         .header("Authorization", "Bearer valid-admin-token"))
-                .andExpect(status().isOk());
+                .andExpect(status().isForbidden());
 
-        verify(orderService).resetRevenue();
+        verify(orderService, never()).resetRevenue();
+    }
+
+    @Test
+    void adminCannotDeleteAllOrdersByDefault() throws Exception {
+        authenticateAs("admin@example.com", "ROLE_ADMIN");
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/api/orders")
+                        .header("Authorization", "Bearer valid-admin-token"))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(orderService);
     }
 
     @Test

@@ -102,6 +102,14 @@ After a successful build, open `backend/target/site/jacoco/index.html` for the H
 
 Workflow: [CI](.github/workflows/ci.yml) · [Inventory tests](backend/src/test/java/com/coffeeshop/service/InventoryServiceTest.java) · [Order tests](backend/src/test/java/com/coffeeshop/service/OrderServiceTest.java) · [Analytics tests](backend/src/test/java/com/coffeeshop/service/AnalyticsServiceTest.java) · [Menu service tests](backend/src/test/java/com/coffeeshop/service/MenuServiceTest.java) · [User service tests](backend/src/test/java/com/coffeeshop/service/UserServiceTest.java) · [Auth service tests](backend/src/test/java/com/coffeeshop/service/AuthServiceTest.java) · [User details tests](backend/src/test/java/com/coffeeshop/security/UserDetailsServiceImplTest.java) · [JWT tests](backend/src/test/java/com/coffeeshop/security/JwtUtilsTest.java) · [Security authorization tests](backend/src/test/java/com/coffeeshop/security/SecurityAuthorizationIntegrationTest.java) · [Frontend routing tests](frontend/src/routeUtils.test.mjs)
 
+### PostgreSQL integration tests and health monitoring
+
+CI provisions a disposable PostgreSQL 16 instance and runs concurrent checkout, rollback, idempotency and cancellation tests against actual transactions. The suite is opt-in locally (`RUN_POSTGRES_INTEGRATION_TESTS=true`) and uses only the hard-coded local test database `coffee_shop_test`; never point the test database at production.
+
+Health probes: `/actuator/health`, `/actuator/health/liveness`, and `/actuator/health/readiness` expose status only. Readiness checks database connectivity. Other Actuator endpoints are denied. Render uses the readiness endpoint. Micrometer collects internal metrics; no external metrics collector or alerting service is configured yet.
+
+Dependabot is configured for Maven, npm and GitHub Actions updates. Dependency review checks newly introduced vulnerable dependencies on PRs; it does not certify that all existing dependencies are safe.
+
 ## 📈 Engineering Metrics
 
 > **Measurement note:** The figures below are a static audit of the repository's `main` branch, not production telemetry. Runtime performance numbers are intentionally not claimed without repeatable load tests and monitoring data.
@@ -174,6 +182,12 @@ For deployment, the backend connects to Supabase PostgreSQL using `SPRING_DATASO
 ### 3. Required security configuration
 
 Set `JWT_SECRET` to a unique random secret of at least 32 characters in the backend environment before launching. For example, use `openssl rand -hex 32` to generate one; do not commit the generated value. Rotate any existing installation that used the former built-in fallback.
+
+Login attempts are throttled per source address and address/account pair in each backend process. This is a bounded, in-memory safeguard, not a distributed rate limiter; deploy a trusted edge limiter for multi-instance or proxied deployments.
+
+Destructive admin maintenance (reset revenue, delete all orders, reset usage history) is disabled by default. Enable `APP_DESTRUCTIVE_MAINTENANCE_ENABLED=true` only on an isolated disposable database, never production.
+
+Checkout now accepts an optional UUID `requestId`; the POS sends a stable key when retrying the same checkout. Before deploying with schema validation or a manually managed schema, apply the nullable `orders.request_id` column and unique constraint on `(cashier_id, request_id)` described in [checkout schema notes](documentation/CHECKOUT_IDEMPOTENCY.md).
 
 Demo data seeding is disabled by default. Set `APP_DATA_SEED_ENABLED=true` only for an isolated local demo database; never enable it for a production database. Existing demo accounts are not removed automatically. Disable them or rotate their passwords before exposing an installation to the internet.
 

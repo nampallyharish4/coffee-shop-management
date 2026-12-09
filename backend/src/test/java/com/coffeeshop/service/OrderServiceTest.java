@@ -101,6 +101,52 @@ class OrderServiceTest {
         return request;
     }
 
+    private OrderDTO replayRequest() {
+        User cashier = order.getCashier();
+        UserDetailsImpl principal = new UserDetailsImpl(cashier.getId(), "Cashier",
+                "cashier@example.com", "encoded", true, List.of());
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(principal, null, List.of()));
+        when(userRepository.lockCashierForCheckout(cashier.getId())).thenReturn(Optional.of(cashier.getId()));
+        when(userRepository.findById(cashier.getId())).thenReturn(Optional.of(cashier));
+        String requestId = "d5e378f1-c6b5-45fd-b948-13c62796b2f3";
+        order.setRequestId(requestId);
+        MenuItem menu = new MenuItem();
+        menu.setId(2L);
+        menu.setName("Latte");
+        OrderItem item = new OrderItem();
+        item.setMenuItem(menu);
+        item.setQuantity(1);
+        order.setItems(List.of(item));
+        when(orderRepository.findByCashierIdAndRequestId(cashier.getId(), requestId)).thenReturn(Optional.of(order));
+        OrderDTO request = new OrderDTO();
+        request.setRequestId(requestId);
+        OrderDTO.OrderItemDTO requestedItem = new OrderDTO.OrderItemDTO();
+        requestedItem.setMenuItemId(2L);
+        requestedItem.setQuantity(1);
+        request.setItems(List.of(requestedItem));
+        return request;
+    }
+
+    @Test
+    void sameCheckoutRequestReturnsOriginalOrderWithoutDeductingStockAgain() {
+        OrderDTO result = orderService.createOrder(replayRequest());
+        assertEquals(42L, result.getId());
+        verify(orderRepository, never()).save(any(Order.class));
+        verifyNoInteractions(menuItemRepository, inventoryItemRepository, inventoryUsageRepository);
+    }
+
+    @Test
+    void changedCheckoutRequestWithSameIdReturnsConflict() {
+        OrderDTO request = replayRequest();
+        request.getItems().get(0).setQuantity(2);
+        var ex = assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                () -> orderService.createOrder(request));
+        assertEquals(409, ex.getStatusCode().value());
+        verify(orderRepository, never()).save(any(Order.class));
+        verifyNoInteractions(menuItemRepository, inventoryItemRepository, inventoryUsageRepository);
+    }
+
     @Test
     void rejectsCombinedIngredientDemandWhenDatabaseCannotDeductStock() {
         OrderDTO request = checkoutWithSharedIngredient();

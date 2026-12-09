@@ -14,6 +14,8 @@ import java.util.List;
 @Data
 public class OrderDTO {
     private Long id;
+    @jakarta.validation.constraints.Pattern(regexp = "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}", message = "Invalid checkout request ID")
+    private String requestId;
     private Long cashierId;
     private String cashierName;
     private String status;
