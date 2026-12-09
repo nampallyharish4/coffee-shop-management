@@ -32,21 +32,21 @@ public class MenuService {
 
     @Transactional(readOnly = true)
     public List<MenuItemDTO> getAllMenuItems() {
-        return menuItemRepository.findAll().stream()
+        return menuItemRepository.findAllWithDetails().stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
     public List<MenuItemDTO> getActiveMenuItems() {
-        return menuItemRepository.findByActiveTrue().stream()
+        return menuItemRepository.findWithDetailsByActiveTrue().stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
     public MenuItemDTO getMenuItemById(long id) {
-        return menuItemRepository.findById(id)
+        return menuItemRepository.findWithDetailsById(id)
                 .map(this::convertToDTO)
                 .orElseThrow(() -> new ResourceNotFoundException("Menu item not found"));
     }
