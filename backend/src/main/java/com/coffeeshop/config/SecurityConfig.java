@@ -76,6 +76,9 @@ public class SecurityConfig {
                 .requestMatchers(org.springframework.http.HttpMethod.GET,
                     "/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness").permitAll()
                 .requestMatchers("/actuator/**").denyAll()
+                .requestMatchers(org.springframework.http.HttpMethod.GET,
+                    "/assets/**", "/login", "/dashboard", "/pos", "/orders",
+                    "/barista", "/menu", "/inventory", "/users", "/analytics").permitAll()
                 .requestMatchers("/error").permitAll()
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/api/menu/active", "/api/categories").permitAll()

@@ -64,6 +64,8 @@
 ### orders
 - `id` BIGINT PRIMARY KEY AUTO_INCREMENT
 - `cashier_id` BIGINT NOT NULL FOREIGN KEY -> users(id)
+- `request_id` VARCHAR(36) NULL (checkout idempotency key)
+- Unique constraint `uk_orders_cashier_request` on (`cashier_id`, `request_id`)
 - `status` VARCHAR(50) NOT NULL (ENUM: CREATED, IN_PREPARATION, READY, COMPLETED, CANCELLED)
 - `subtotal` DECIMAL(10,2) DEFAULT 0
 - `discount` DECIMAL(10,2) DEFAULT 0
