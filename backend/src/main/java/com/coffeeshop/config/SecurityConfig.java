@@ -73,12 +73,6 @@ public class SecurityConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/index.html", "/static/**", "/*.js", "/*.css", "/*.json", "/*.ico", "/manifest.json").permitAll()
-                .requestMatchers(org.springframework.http.HttpMethod.GET,
-                    "/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness").permitAll()
-                .requestMatchers("/actuator/**").denyAll()
-                .requestMatchers(org.springframework.http.HttpMethod.GET,
-                    "/assets/**", "/login", "/dashboard", "/pos", "/orders",
-                    "/barista", "/menu", "/inventory", "/users", "/analytics").permitAll()
                 .requestMatchers("/error").permitAll()
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/api/menu/active", "/api/categories").permitAll()
@@ -87,8 +81,6 @@ public class SecurityConfig {
                 .requestMatchers("/api/users/**").hasRole("ADMIN")
                 .requestMatchers("/api/menu/**").hasAnyRole("ADMIN", "CASHIER")
                 .requestMatchers("/api/orders/reset-revenue").hasRole("ADMIN")
-                .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/orders").hasAnyRole("ADMIN", "CASHIER")
-                .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/orders/*/cancel").hasAnyRole("ADMIN", "CASHIER")
                 .requestMatchers("/api/orders/**").hasAnyRole("ADMIN", "CASHIER", "BARISTA")
                 .requestMatchers("/api/inventory/**").hasAnyRole("ADMIN", "INVENTORY_MANAGER")
                 .requestMatchers("/api/analytics/**").hasRole("ADMIN")

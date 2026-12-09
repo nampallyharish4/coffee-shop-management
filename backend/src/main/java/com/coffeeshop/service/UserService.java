@@ -42,9 +42,6 @@ public class UserService {
 
     @Transactional
     public UserDTO createUser(UserDTO userDTO) {
-        if (userDTO.getPassword() == null || userDTO.getPassword().isBlank()) {
-            throw new IllegalArgumentException("Password is required when creating a user");
-        }
         if (userRepository.existsByEmail(userDTO.getEmail())) {
             throw new IllegalStateException("A user with this email already exists");
         }

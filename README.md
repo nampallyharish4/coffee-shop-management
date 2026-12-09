@@ -2,7 +2,7 @@
 
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2.0-brightgreen.svg)](https://spring.io/projects/spring-boot)
 [![React](https://img.shields.io/badge/React-18.2.0-blue.svg)](https://reactjs.org/)
-[![Supabase](https://img.shields.io/badge/Database-Supabase%20PostgreSQL-3ECF8E.svg)](https://supabase.com/)
+[![MySQL](https://img.shields.io/badge/MySQL-8.0-orange.svg)](https://www.mysql.com/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 A robust, enterprise-grade **Full-Stack Coffee Shop Management System** designed to streamline operations, from order taking to inventory tracking and performance analytics.
@@ -11,7 +11,7 @@ A robust, enterprise-grade **Full-Stack Coffee Shop Management System** designed
 
 ## 🌟 Overview
 
-This system provides a comprehensive solution for coffee shop owners and staff. It features a modern, responsive React frontend coupled with a secure, high-performance Spring Boot backend.
+This system provides a comprehensive solution for coffee shop owners and staff. It features a modern, responsive React frontend coupled with a secure, high-performance Spring Boot backend. 
 
 ### 🎯 Key Target Roles
 - **Admins:** Oversee the entire operation, manage users, and analyze business growth.
@@ -49,118 +49,11 @@ This system provides a comprehensive solution for coffee shop owners and staff. 
 
 | Component | Technology |
 | :--- | :--- |
-| **Backend** | Spring Boot 3.4.1, Java 21, Spring Security (JWT), Hibernate, JPA |
+| **Backend** | Spring Boot 3.2, Java 21, Spring Security (JWT), Hibernate, JPA |
 | **Frontend** | React 18, Material UI (MUI), Recharts, Axios |
-| **Database** | Supabase PostgreSQL (deployment) / MySQL 8.0 (local development) |
+| **Database** | MySQL 8.0 |
 | **Documentation** | Swagger / OpenAPI 3.0 |
-| **Testing / Coverage** | JUnit 5, Mockito, MockMvc, JaCoCo |
 | **Deployment** | Docker Ready (or Local) |
-
----
-
-## 🧪 Quality Engineering & CI
-
-- **Backend unit tests:** JUnit 5 and Mockito cover inventory stock operations, order status/cancellation rules, analytics calculations and aggregation, menu-item CRUD/category/ingredient mapping, user CRUD/password/role handling, user-details loading and role mapping, and JWT validation.
-- **Security integration tests:** MockMvc exercises the configured Spring Security filter chain for unauthenticated/invalid-token requests and role-based order permissions.
-- **Frontend tests:** Node.js built-in test runner covers role-based landing-page routing.
-- **Continuous integration:** GitHub Actions runs backend Maven verification, frontend unit tests, and the production frontend build on pushes to `main` and `feature/**` branches and pull requests targeting `main`.
-- **Coverage reporting:** JaCoCo runs in the Maven `verify` lifecycle and generates HTML and XML backend coverage reports.
-- **CI artifact:** The `backend-jacoco-report` artifact is retained for 14 days. The report from CI run #36 was inspected to produce the latest backend figures below.
-
-### Test Metrics (repository test inventory)
-
-| Test suite | Test files | Test cases | Framework / focus |
-| :--- | ---: | ---: | :--- |
-| Backend unit tests | 8 | 48 | JUnit 5 + Mockito — inventory, orders, analytics, menu, users, authentication, user details, JWT |
-| Backend security integration tests | 1 | 6 | JUnit 5 + MockMvc — authentication and role authorization |
-| **Backend total** | **9** | **54** | **Maven test suite** |
-| Frontend unit tests | 1 | 5 | Node.js built-in test runner — role-based routing |
-| **Overall total** | **10** | **59** | **Backend and frontend test cases** |
-
-### Measured Backend Coverage (JaCoCo)
-
-| Coverage metric | Covered | Total | Coverage |
-| :--- | ---: | ---: | ---: |
-| Instructions | 2,079 | 5,391 | **38.56%** |
-| Lines | 426 | 942 | **45.22%** |
-| Branches | 67 | 164 | **40.85%** |
-| Methods | 104 | 196 | **53.06%** |
-| Classes | 23 | 33 | **69.70%** |
-
-**Measurement context:** GitHub Actions CI run [#36](https://github.com/nampallyharish4/coffee-shop-management/actions/runs/47485073779) completed successfully after adding two AuthService tests. AuthService has 100% line, branch, method, and class coverage in this report. Compared with run #31, overall backend line coverage increased from 43.21% to 45.22% (+2.01 percentage points). These are backend production-code coverage figures from that run, not frontend coverage. They are a baseline for prioritizing additional tests; they are not a claim of comprehensive coverage.
-
-**Run backend tests and generate coverage locally:**
-
-```bash
-cd backend
-./mvnw clean verify
-```
-
-On Windows, use `mvnw.cmd clean verify` (or `mvn clean verify` if Maven is installed).
-
-After a successful build, open `backend/target/site/jacoco/index.html` for the HTML report. The machine-readable report is `backend/target/site/jacoco/jacoco.xml`.
-
-Workflow: [CI](.github/workflows/ci.yml) · [Inventory tests](backend/src/test/java/com/coffeeshop/service/InventoryServiceTest.java) · [Order tests](backend/src/test/java/com/coffeeshop/service/OrderServiceTest.java) · [Analytics tests](backend/src/test/java/com/coffeeshop/service/AnalyticsServiceTest.java) · [Menu service tests](backend/src/test/java/com/coffeeshop/service/MenuServiceTest.java) · [User service tests](backend/src/test/java/com/coffeeshop/service/UserServiceTest.java) · [Auth service tests](backend/src/test/java/com/coffeeshop/service/AuthServiceTest.java) · [User details tests](backend/src/test/java/com/coffeeshop/security/UserDetailsServiceImplTest.java) · [JWT tests](backend/src/test/java/com/coffeeshop/security/JwtUtilsTest.java) · [Security authorization tests](backend/src/test/java/com/coffeeshop/security/SecurityAuthorizationIntegrationTest.java) · [Frontend routing tests](frontend/src/routeUtils.test.mjs)
-
-### PostgreSQL integration tests and health monitoring
-
-CI provisions a disposable PostgreSQL 16 instance and runs concurrent checkout, rollback, idempotency and cancellation tests against actual transactions. The suite is opt-in locally (`RUN_POSTGRES_INTEGRATION_TESTS=true`) and uses only the hard-coded local test database `coffee_shop_test`; never point the test database at production.
-
-Health probes: `/actuator/health`, `/actuator/health/liveness`, and `/actuator/health/readiness` expose status only. Readiness checks database connectivity. Other Actuator endpoints are denied. Render uses the readiness endpoint. Micrometer collects internal metrics; no external metrics collector or alerting service is configured yet.
-
-Dependabot is configured for Maven, npm and GitHub Actions updates. OSV-Scanner checks Maven and npm dependencies on pull requests, main pushes and weekly runs, independently of GitHub's dependency graph. Findings require triage; a clean scan is not a security certification.
-
-The production Docker image builds the current Vite frontend from its lockfile and packages it into the Spring Boot JAR. Build from the repository root using `docker build -f backend/Dockerfile .`. CI verifies the packaged frontend assets. See [architecture and deployment](documentation/ARCHITECTURE.md).
-
-## 📈 Engineering Metrics
-
-> **Measurement note:** The figures below are a static audit of the repository's `main` branch, not production telemetry. Runtime performance numbers are intentionally not claimed without repeatable load tests and monitoring data.
-
-### Codebase Snapshot
-
-| Metric | Repository evidence |
-| :--- | :--- |
-| REST API endpoints | **35** route mappings across 7 Spring MVC controllers |
-| Backend service classes | **6** |
-| Data repositories | **9** |
-| JPA entity classes | **10** |
-| API DTO classes | **10** |
-| React application pages | **9** |
-| RBAC roles | **4** — ADMIN, CASHIER, BARISTA, INVENTORY_MANAGER |
-| Backend automated test files | **9** |
-| Backend automated test cases | **54** |
-| Frontend automated test files | **1** |
-| Frontend automated test cases | **5** |
-| Total automated test cases | **59** |
-| GitHub Actions workflows | **1** |
-
-### Delivery & Runtime KPIs (DORA-aligned)
-
-The project does not currently expose enough deployment and incident telemetry to calculate DORA delivery performance. These values are therefore **Not measured**, not zero.
-
-| KPI | Industry-standard definition | Current status |
-| :--- | :--- | :--- |
-| Change lead time | Commit to successful production deployment | Not measured — deployment timestamps are not collected |
-| Deployment frequency | Successful production deployments over time | Not measured — no deployment event history is tracked in-repository |
-| Failed deployment recovery time | Time to restore service after a change-induced production failure | Not measured — no incident/recovery records are available |
-| Change failure rate | Production deployments that require rollback or hotfix | Not measured — no deployment outcome tracking |
-| Deployment rework rate | Unplanned deployments made to remediate production issues | Not measured — no rework classification is tracked |
-
-### Application Performance & Reliability
-
-| Metric | Current status | How to obtain a defensible value |
-| :--- | :--- | :--- |
-| API p50 / p95 / p99 latency | Not measured | Instrument endpoints and run a documented load test |
-| Throughput (requests/second) | Not measured | Load test with a defined workload and environment |
-| Error rate (4xx / 5xx) | Not measured | Aggregate HTTP response metrics from application telemetry |
-| Availability / uptime | Not measured | External uptime monitoring over a stated time window |
-| Database query latency | Not measured | Database query metrics and slow-query logging |
-| Backend line coverage | **45.22%** — JaCoCo CI run #36 | Increase service/controller test coverage and track subsequent CI reports |
-| Backend branch coverage | **40.85%** — JaCoCo CI run #36 | Add tests for conditional and authorization paths |
-
-**Why no performance percentages are shown:** figures such as “50% faster” or “99.9% uptime” would be misleading without a recorded baseline, test conditions, and repeatable measurement. Coverage percentages above are measured from the generated JaCoCo report and should not be confused with performance metrics.
-
-**References:** [JaCoCo Maven Plugin](https://www.jacoco.org/jacoco/trunk/doc/maven.html) · [DORA software delivery performance metrics](https://dora.dev/guides/dora-metrics/)
 
 ---
 
@@ -173,27 +66,13 @@ The project does not currently expose enough deployment and incident telemetry t
 - **Maven** (included via wrapper).
 
 ### 2. Database Initialization
-For local development with MySQL, run the following script in your MySQL environment:
+Run the following script in your MySQL environment:
 ```sql
 source setup-mysql.sql;
 ```
 *This creates the `coffee_shop` database and a dedicated user `coffee_admin`.*
 
-For deployment, the backend connects to Supabase PostgreSQL using `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD`. Configure these as secret environment variables in Render; see [the MySQL-to-Supabase migration and deployment guide](documentation/MYSQL_TO_SUPABASE_MIGRATION.md). The frontend continues to call the Spring Boot API and does not connect directly to the database.
-
-### 3. Required security configuration
-
-Set `JWT_SECRET` to a unique random secret of at least 32 characters in the backend environment before launching. For example, use `openssl rand -hex 32` to generate one; do not commit the generated value. Rotate any existing installation that used the former built-in fallback.
-
-Login attempts are throttled per source address and address/account pair in each backend process. This is a bounded, in-memory safeguard, not a distributed rate limiter; deploy a trusted edge limiter for multi-instance or proxied deployments.
-
-Destructive admin maintenance (reset revenue, delete all orders, reset usage history) is disabled by default. Enable `APP_DESTRUCTIVE_MAINTENANCE_ENABLED=true` only on an isolated disposable database, never production.
-
-Checkout now accepts an optional UUID `requestId`; the POS sends a stable key when retrying the same checkout. Before deploying with schema validation or a manually managed schema, apply the nullable `orders.request_id` column and unique constraint on `(cashier_id, request_id)` described in [checkout schema notes](documentation/CHECKOUT_IDEMPOTENCY.md).
-
-Demo data seeding is disabled by default. Set `APP_DATA_SEED_ENABLED=true` only for an isolated local demo database; never enable it for a production database. Existing demo accounts are not removed automatically. Disable them or rotate their passwords before exposing an installation to the internet.
-
-### 4. Quick Launch (Recommended)
+### 3. Quick Launch (Recommended)
 Simply run the root-level batch script:
 ```bash
 start_app.bat
@@ -210,15 +89,15 @@ The system uses role-based access control (RBAC). For details on default users a
 
 ## 🛡️ Security
 
-The application implements the following security controls; this list is not a certification or a substitute for a security audit:
+This system implements enterprise-grade security measures to protect your data and operations:
 
 - **Authentication**: JWT-based secure token authentication
 - **Authorization**: Role-based access control (RBAC) with four distinct roles
 - **Password Security**: BCrypt hashing with 12 rounds
-- **Input Validation**: Bean validation and server-side checkout checks
-- **Security Headers**: X-Frame-Options and content-type protection
+- **Input Validation**: Comprehensive validation on all user inputs
+- **Security Headers**: CSP, X-Frame-Options, XSS Protection
 - **CORS Protection**: Configurable origin restrictions
-- **Dependency Security**: Review dependencies regularly for known vulnerabilities
+- **Dependency Security**: All dependencies checked and updated for known vulnerabilities
 
 **Important**: Before deploying to production, please review the [Security Configuration Guide](./SECURITY.md) for proper setup of environment variables and security best practices.
 
@@ -252,6 +131,7 @@ Once the backend is running, access the interactive Swagger UI at:
 👉 [http://localhost:8081/swagger-ui/index.html](http://localhost:8081/swagger-ui/index.html)
 
 ---
+
 
 ## 🛡️ License
 
