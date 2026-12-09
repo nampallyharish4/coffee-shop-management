@@ -39,7 +39,7 @@ public class OrderService {
 
     @Transactional(readOnly = true)
     public List<OrderDTO> getAllOrders() {
-        return orderRepository.findAll().stream()
+        return orderRepository.findAllWithDetails().stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
     }
@@ -47,14 +47,14 @@ public class OrderService {
     @Transactional(readOnly = true)
     public List<OrderDTO> getOrdersByStatus(String status) {
         Order.OrderStatus orderStatus = Order.OrderStatus.valueOf(status);
-        return orderRepository.findByStatus(orderStatus).stream()
+        return orderRepository.findWithDetailsByStatus(orderStatus).stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
     public OrderDTO getOrderById(long id) {
-        return orderRepository.findById(id)
+        return orderRepository.findWithDetailsById(id)
                 .map(this::convertToDTO)
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
     }
