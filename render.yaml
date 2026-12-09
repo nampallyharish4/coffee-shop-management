@@ -2,25 +2,17 @@ services:
   - type: web
     name: coffee-shop-backend
     runtime: docker
-    healthCheckPath: /actuator/health/readiness
     dockerfilePath: ./backend/Dockerfile
-    dockerContext: .
+    dockerContext: ./backend
     plan: free
+    autoDeployTrigger: checksPass
     envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: supabase
       - key: SPRING_DATASOURCE_USERNAME
-        value: postgres.grfawpgkwqysasfhukni
+        value: postgres
       - key: SPRING_DATASOURCE_PASSWORD
         sync: false
-      - key: SPRING_DATASOURCE_URL
-        value: jdbc:postgresql://aws-1-ap-south-1.pooler.supabase.com:5432/postgres?sslmode=require
-      - key: SPRING_DATASOURCE_DRIVER
-        value: org.postgresql.Driver
-      - key: SPRING_JPA_DIALECT
-        value: org.hibernate.dialect.PostgreSQLDialect
-      - key: SPRING_JPA_HIBERNATE_DDL_AUTO
-        value: update
-      - key: APP_DATA_SEED_ENABLED
-        value: 'false'
       - key: JWT_SECRET
         generateValue: true
       - key: JWT_EXPIRATION

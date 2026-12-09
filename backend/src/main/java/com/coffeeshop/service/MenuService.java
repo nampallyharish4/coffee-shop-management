@@ -98,24 +98,19 @@ public class MenuService {
                 InventoryItem inventoryItem = null;
 
                 Long inventoryItemId = ingredientDTO.getInventoryItemId();
-                if (ingredientDTO.getQuantityRequired() == null || ingredientDTO.getQuantityRequired().signum() <= 0) {
-                    throw new IllegalArgumentException("Ingredient quantity must be positive");
-                }
                 if (inventoryItemId != null) {
-                    inventoryItem = inventoryItemRepository.findById(inventoryItemId)
-                            .orElseThrow(() -> new ResourceNotFoundException("Inventory item not found"));
-                } else if (ingredientDTO.getInventoryItemName() == null || ingredientDTO.getInventoryItemName().isBlank()) {
-                    throw new IllegalArgumentException("Ingredient requires an inventory item ID or name");
+                   inventoryItem = inventoryItemRepository.findById(inventoryItemId)
+                           .orElse(null);
                 }
 
                 if (inventoryItem == null && ingredientDTO.getInventoryItemName() != null) {
-                    inventoryItem = inventoryItemRepository.findByName(ingredientDTO.getInventoryItemName().trim())
+                    inventoryItem = inventoryItemRepository.findByName(ingredientDTO.getInventoryItemName())
                             .orElse(null);
                 }
 
                 if (inventoryItem == null && ingredientDTO.getInventoryItemName() != null) {
                     InventoryItem newItem = new InventoryItem();
-                    newItem.setName(ingredientDTO.getInventoryItemName().trim());
+                    newItem.setName(ingredientDTO.getInventoryItemName());
                     newItem.setUnit(ingredientDTO.getUnit() != null ? ingredientDTO.getUnit() : "unit");
                     newItem.setCurrentStock(BigDecimal.ZERO);
                     newItem.setReorderLevel(BigDecimal.TEN);

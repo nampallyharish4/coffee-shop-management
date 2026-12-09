@@ -11,7 +11,6 @@ import {
   CircularProgress,
 } from '@mui/material';
 import { useAuth } from '../context/AuthContext';
-import { getHomePath } from '../routeUtils.mjs';
 
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -20,6 +19,17 @@ const Login = () => {
   const [isLoading, setIsLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
+
+  const getHomePath = (user) => {
+    if (!user) return '/login';
+    if (user.roles.some((role) => ['ROLE_ADMIN', 'ROLE_BARISTA'].includes(role))) {
+      return '/dashboard';
+    }
+    if (user.roles.includes('ROLE_CASHIER')) {
+      return '/pos';
+    }
+    return '/inventory';
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();

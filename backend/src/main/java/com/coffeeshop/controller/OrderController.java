@@ -26,9 +26,6 @@ public class OrderController {
     @Autowired
     private OrderService orderService;
 
-    @org.springframework.beans.factory.annotation.Value("${app.maintenance.destructive-enabled:false}")
-    private boolean destructiveMaintenanceEnabled;
-
     @GetMapping
     @Operation(summary = "Get all orders")
     public ResponseEntity<ApiResponse> getAllOrders() {
@@ -76,9 +73,6 @@ public class OrderController {
     @Operation(summary = "Reset revenue by canceling all completed orders")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse> resetRevenue() {
-        if (!destructiveMaintenanceEnabled) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiResponse(false, "Destructive maintenance is disabled"));
-        }
         int count = orderService.resetRevenue();
         return ResponseEntity.ok(new ApiResponse(true, "Revenue reset successfully", count));
     }
@@ -86,9 +80,6 @@ public class OrderController {
     @DeleteMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse> deleteAllOrders() {
-        if (!destructiveMaintenanceEnabled) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiResponse(false, "Destructive maintenance is disabled"));
-        }
         orderService.deleteAllOrders();
         return ResponseEntity.ok(new ApiResponse(true, "All order history deleted successfully", null));
     }

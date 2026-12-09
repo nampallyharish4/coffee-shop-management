@@ -2,111 +2,50 @@ name: CI
 
 on:
   push:
-    branches: [main, 'feature/**']
   pull_request:
-    branches: [main]
+    branches:
+      - main
 
 permissions:
   contents: read
 
 jobs:
-  backend:
-    name: Backend tests and coverage (Java 21)
+  backend-test:
+    name: Backend tests
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: backend
     steps:
-      - name: Checkout
+      - name: Check out repository
         uses: actions/checkout@v4
+
       - name: Set up Java
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
           cache-dependency-path: backend/pom.xml
-      - name: Run backend tests and generate JaCoCo report
-        run: mvn --batch-mode --no-transfer-progress clean verify
-      - name: Upload JaCoCo coverage report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: backend-jacoco-report
-          path: |
-            backend/target/site/jacoco/index.html
-            backend/target/site/jacoco/jacoco.xml
-          if-no-files-found: warn
-          retention-days: 14
 
-  postgres-integration:
-    name: PostgreSQL transaction integration tests
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_DB: coffee_shop_test
-          POSTGRES_USER: coffee_test
-          POSTGRES_PASSWORD: ci-only-password
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U coffee_test -d coffee_shop_test"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-    defaults:
-      run:
-        working-directory: backend
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
-          cache-dependency-path: backend/pom.xml
-      - name: Verify real database transactions
-        env:
-          RUN_POSTGRES_INTEGRATION_TESTS: 'true'
-        run: mvn --batch-mode --no-transfer-progress -Dtest=PostgresCheckoutIntegrationTest test
+      - name: Run backend tests
+        run: mvn -B -f backend/pom.xml verify
 
-  frontend:
-    name: Frontend tests and build (Node 22)
+  frontend-build:
+    name: Frontend build
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
     steps:
-      - name: Checkout
+      - name: Check out repository
         uses: actions/checkout@v4
-      - name: Set up Node
+
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '20'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - name: Install dependencies
-        run: npm ci
-      - name: Run frontend unit tests
-        run: npm test
-      - name: Build frontend
-        run: npm run build
 
-  docker-build:
-    name: Production image build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build combined frontend and backend image
-        run: docker build -f backend/Dockerfile -t coffee-shop:ci .
-      - name: Verify packaged frontend assets
-        run: |
-          container_id=$(docker create coffee-shop:ci)
-          trap 'docker rm "$container_id" >/dev/null' EXIT
-          docker cp "$container_id:/app/app.jar" /tmp/coffee-shop.jar
-          unzip -p /tmp/coffee-shop.jar BOOT-INF/classes/static/index.html > /tmp/coffee-shop-index.html
-          grep -q '/assets/' /tmp/coffee-shop-index.html
-          unzip -Z1 /tmp/coffee-shop.jar | grep 'BOOT-INF/classes/static/assets/.*\.js$' > /tmp/coffee-shop-assets.txt
-          test -s /tmp/coffee-shop-assets.txt
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build

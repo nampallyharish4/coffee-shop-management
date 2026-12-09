@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Grid, Card, CardContent, Typography, Button, TextField, Select, MenuItem,
   FormControl, InputLabel, Paper, Box, IconButton, Chip, Divider, Snackbar, Alert,
@@ -23,8 +23,6 @@ const POS = () => {
   const [message, setMessage] = useState({ type: '', text: '' });
   const [isPageLoading, setIsPageLoading] = useState(true);
   const [isCheckingOut, setIsCheckingOut] = useState(false);
-  const checkoutInFlight = useRef(false);
-  const checkoutAttempt = useRef(null);
 
   const loadData = async () => {
     setIsPageLoading(true);
@@ -94,11 +92,6 @@ const POS = () => {
   };
 
   const clearCart = () => {
-    if (checkoutInFlight.current) return;
-    if (checkoutAttempt.current) {
-      if (!window.confirm('A previous checkout may have succeeded. Check order history first. Abandon this checkout attempt and clear the cart?')) return;
-      checkoutAttempt.current = null;
-    }
     if (cart.length === 0) return;
     setCart([]);
     setDiscountPercent('');
@@ -130,9 +123,8 @@ const POS = () => {
       return;
     }
 
-    if (checkoutInFlight.current) return; // Synchronous guard, before React re-renders.
+    if (isCheckingOut) return; // Prevent duplicate submissions
 
-    checkoutInFlight.current = true;
     setIsCheckingOut(true);
     const totals = calculateTotal();
     const order = {
@@ -146,26 +138,13 @@ const POS = () => {
     };
 
     try {
-      const fingerprint = JSON.stringify(order);
-      if (checkoutAttempt.current && checkoutAttempt.current.fingerprint !== fingerprint) {
-        setMessage({ type: 'error', text: 'Previous checkout may still have succeeded. Check order history before starting another order, or restore the original cart and retry.' });
-        return;
-      }
-      if (!checkoutAttempt.current) {
-        checkoutAttempt.current = { fingerprint, requestId: globalThis.crypto.randomUUID() };
-      }
-      await orderService.create({ ...order, requestId: checkoutAttempt.current.requestId });
-      checkoutAttempt.current = null;
+      await orderService.create(order);
       setMessage({ type: 'success', text: 'Order created successfully!' });
       setCart([]);
       setDiscountPercent('');
     } catch (error) {
-      const status = error.response?.status;
-      // An explicit validation rejection is safe to correct; a lost response or server error is ambiguous.
-      if (status === 400 || status === 422 || status === 403 || status === 404) checkoutAttempt.current = null;
       setMessage({ type: 'error', text: error.response?.data?.message || 'Failed to create order. Please try again.' });
     } finally {
-      checkoutInFlight.current = false;
       setIsCheckingOut(false);
     }
   };
