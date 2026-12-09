@@ -51,7 +51,7 @@ This system provides a comprehensive solution for coffee shop owners and staff. 
 | :--- | :--- |
 | **Backend** | Spring Boot 3.2, Java 21, Spring Security (JWT), Hibernate, JPA |
 | **Frontend** | React 18, Material UI (MUI), Recharts, Axios |
-| **Database** | MySQL 8.0 |
+| **Database** | Supabase PostgreSQL (production); MySQL 8.0 (local development) |
 | **Documentation** | Swagger / OpenAPI 3.0 |
 | **Deployment** | Docker Ready (or Local) |
 
@@ -62,7 +62,7 @@ This system provides a comprehensive solution for coffee shop owners and staff. 
 ### 1. Prerequisites
 - **Java 21** or higher.
 - **Node.js** (v18.x or v20.x recommended).
-- **MySQL Server** 8.0+.
+- **MySQL Server** 8.0+ for the default local setup, or a Supabase project for hosted PostgreSQL.
 - **Maven** (included via wrapper).
 
 ### 2. Database Initialization
@@ -71,6 +71,19 @@ Run the following script in your MySQL environment:
 source setup-mysql.sql;
 ```
 *This creates the `coffee_shop` database and a dedicated user `coffee_admin`.*
+
+### Supabase PostgreSQL
+The backend can use the existing `coffee-shop-management` Supabase project. Its tables are in the `public` schema. To run locally against it, set `SPRING_PROFILES_ACTIVE=supabase` and set `SPRING_DATASOURCE_PASSWORD` to the database password from Supabase project settings. Keep that password and `JWT_SECRET` out of source control; `.env.supabase.example` lists the required environment variables.
+
+For example, in PowerShell:
+```powershell
+$env:SPRING_PROFILES_ACTIVE = "supabase"
+$env:SPRING_DATASOURCE_PASSWORD = "<your Supabase database password>"
+$env:JWT_SECRET = "<a random secret of at least 32 characters>"
+Set-Location backend
+mvn spring-boot:run
+```
+The Supabase profile uses PostgreSQL over SSL and validates the existing schema instead of changing it. The default profile and MySQL setup remain available for local development.
 
 ### 3. Quick Launch (Recommended)
 Simply run the root-level batch script:

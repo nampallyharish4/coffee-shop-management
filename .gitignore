@@ -51,6 +51,8 @@ backend/app_debug.txt
 **/.env.*
 !.env.example
 !**/.env.example
+!.env.*.example
+!**/.env.*.example
 *.pem
 *.key
 *.crt
