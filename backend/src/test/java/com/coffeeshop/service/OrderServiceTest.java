@@ -6,6 +6,8 @@ import com.coffeeshop.entity.InventoryUsage;
 import com.coffeeshop.entity.MenuIngredient;
 import com.coffeeshop.entity.MenuItem;
 import com.coffeeshop.entity.Order;
+import com.coffeeshop.entity.OrderItem;
+import com.coffeeshop.entity.Payment;
 import com.coffeeshop.entity.User;
 import com.coffeeshop.repository.InventoryItemRepository;
 import com.coffeeshop.repository.InventoryUsageRepository;
@@ -165,6 +167,31 @@ class OrderServiceTest {
         verify(inventoryItemRepository, never()).save(any(InventoryItem.class));
     }
 
+    @Test
+    void getAllOrdersUsesDetailsFetchAndMapsOrderRelations() {
+        Order order = new Order();
+        order.setId(22L);
+        order.setCashier(cashier);
+        order.setStatus(Order.OrderStatus.CREATED);
+        order.setItems(List.of(orderItem(order)));
+
+        Payment payment = new Payment();
+        payment.setMethod(Payment.PaymentMethod.CASH);
+        payment.setAmount(new BigDecimal("4.00"));
+        order.setPayment(payment);
+
+        when(orderRepository.findAllWithDetails()).thenReturn(List.of(order));
+
+        List<OrderDTO> results = orderService.getAllOrders();
+
+        assertEquals(1, results.size());
+        assertEquals("Test Cashier", results.get(0).getCashierName());
+        assertEquals("Espresso", results.get(0).getItems().get(0).getMenuItemName());
+        assertEquals("CASH", results.get(0).getPayment().getMethod());
+        verify(orderRepository).findAllWithDetails();
+        verify(orderRepository, never()).findAll();
+    }
+
     private OrderDTO orderRequest(int quantity) {
         OrderDTO.OrderItemDTO item = new OrderDTO.OrderItemDTO();
         item.setMenuItemId(menuItem.getId());
@@ -184,6 +211,16 @@ class OrderServiceTest {
         when(userRepository.findById(cashier.getId())).thenReturn(Optional.of(cashier));
         when(menuItemRepository.findById(menuItem.getId())).thenReturn(Optional.of(menuItem));
         when(menuItemRepository.findByIdWithIngredients(menuItem.getId())).thenReturn(menuItem);
+    }
+
+    private OrderItem orderItem(Order order) {
+        OrderItem item = new OrderItem();
+        item.setOrder(order);
+        item.setMenuItem(menuItem);
+        item.setQuantity(1);
+        item.setPrice(menuItem.getPrice());
+        item.setSubtotal(menuItem.getPrice());
+        return item;
     }
 
     private void assertAmount(String expected, BigDecimal actual) {
