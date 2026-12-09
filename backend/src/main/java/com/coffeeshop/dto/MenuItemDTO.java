@@ -39,12 +39,15 @@ public class MenuItemDTO {
     
     @Data
     public static class IngredientDTO {
-        @NotNull(message = "Inventory item ID is required")
+        @Positive(message = "Inventory item ID must be positive")
         private Long inventoryItemId;
+        @Size(max = 100)
         private String inventoryItemName;
         @NotNull(message = "Ingredient quantity is required")
         @Positive(message = "Ingredient quantity must be positive")
+        @jakarta.validation.constraints.Digits(integer = 8, fraction = 2)
         private BigDecimal quantityRequired;
+        @Size(max = 20)
         private String unit;
     }
 }
