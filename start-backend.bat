@@ -10,6 +10,7 @@ echo Building and starting backend...
 echo This may take a minute...
 echo.
 
+set SPRING_PROFILES_ACTIVE=dev
 call mvn spring-boot:run
 
 pause
